@@ -1727,16 +1727,19 @@
     () => document.documentElement.classList.contains('blur-shader') ? 24 : 15);
   ambient(['smudge-drift'], () => 8);
 
-  // Screen blur: the button above the pixel one goes round layers (stacked CSS blurs),
-  // shader (blur-shader.js, where the browser can) and off. Remembered in this browser;
-  // ?noblur or ?blur=layers|shader|off in the URL also sets it.
+  // Screen blur: the button above the pixel one goes round shader (blur-shader.js, where
+  // the browser can) and off. Remembered in this browser; ?noblur or ?blur=shader|off in
+  // the URL also sets it. NOT IN USE: layers (stacked CSS blurs). It is never picked, not
+  // even where the shader can't run (there the blur is off); its code is kept. To bring it
+  // back, put 'layers' into blurModes and make it the fallback again.
   const blurToggle = document.getElementById('blur-toggle');
-  const blurModes = BlurShader.supported ? ['layers', 'shader', 'off'] : ['layers', 'off'];
-  let blurMode = 'layers';
+  const blurModes = BlurShader.supported ? ['shader', 'off'] : ['off'];
+  const blurFallback = blurModes[0]; // the shader, or off where it can't run
+  let blurMode = blurFallback;
   function setBlur(mode, remember = true) {
-    blurMode = blurModes.includes(mode) ? mode : 'layers';
+    blurMode = blurModes.includes(mode) ? mode : blurFallback;
     document.documentElement.classList.toggle('no-blur', blurMode === 'off');
-    if (blurMode === 'shader') BlurShader.enable(error => { console.warn('blur shader:', error); setBlur('layers', false); });
+    if (blurMode === 'shader') BlurShader.enable(error => { console.warn('blur shader:', error); setBlur('off', false); });
     else BlurShader.disable();
     blurToggle.textContent = 'Blur: ' + blurMode;
     if (remember) try { localStorage.setItem('friendbot-blur', blurMode); } catch (e) {}
@@ -1744,12 +1747,12 @@
   let savedBlur = null;
   try { savedBlur = localStorage.getItem('friendbot-blur'); } catch (e) {}
   const query = new URLSearchParams(location.search);
-  if (DEMO) setBlur('shader', false); // (DEMO: always the shader; falls back to layers where it can't run)
+  if (DEMO) setBlur('shader', false); // (DEMO: always the shader; no blur where it can't run)
   else setBlur(query.has('noblur') ? 'off' : query.get('blur') || savedBlur, query.has('noblur') || query.has('blur'));
   // which blur is running, and why, for checking a browser (in the console)
   console.info(BlurShader.supported
     ? 'blur: shader (this browser has HTML-in-Canvas)'
-    : 'blur: layers. The shader needs HTML-in-Canvas: Chrome or Edge 157 or later (on by default there). This browser: ' + navigator.userAgent);
+    : 'blur: off. The shader needs HTML-in-Canvas: Chrome or Edge 157 or later (on by default there). This browser: ' + navigator.userAgent);
   blurToggle.addEventListener('click', () => setBlur(blurModes[(blurModes.indexOf(blurMode) + 1) % blurModes.length]));
 
   // ---------- cursor ("Cursor") ----------

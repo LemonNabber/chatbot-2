@@ -74,9 +74,10 @@ The screen (the topmost layer, not pixelated, over everything):
     (85% x 95% of the screen, solid in their middle quarter) that wander. It is the very top layer, over the smudge.
     DEMO VERSION (the default, what people are shown): none of the corner
     buttons below show, and the look is fixed: pixel look on, blur in
-    shader mode (layers where the browser can't run the shader: it needs
-    Chrome or Edge 157 or later; the console says which blur is running
-    and, if layers, which browser this is). Saved
+    shader mode. Where the browser can't run the shader (it needs Chrome
+    or Edge 157 or later) there is no blur at all; the layered blur is
+    never used. The console says which blur is running and, if none,
+    which browser this is. Saved
     choices and ?nopixel / ?blur= are ignored. The buttons and their code
     are kept but not in use; ?dev in the URL brings them all back as
     described here.
@@ -96,9 +97,10 @@ The screen (the topmost layer, not pixelated, over everything):
     saved (only the read-only store counts are asked for); when it
     finishes, the page reloads to the start.
     A BLUR button, above the pixel one in the bottom right, goes round
-    LAYERS, SHADER and OFF; the choice is remembered in this browser.
-    Two versions that otherwise behave the same:
-    - Layers (the default): the stacked layers described below.
+    SHADER and OFF (just OFF where the shader can't run); the choice is
+    remembered in this browser. Shader is the default.
+    - Layers (NOT IN USE: never picked, not even where the shader can't
+      run; its code is kept): the stacked layers described below.
     - Shader (blur-shader.js): one blur whose radius changes smoothly from
       pixel to pixel, so no two blur amounts show on top of each other. On
       the setup screens it is 0.7 as strong as the layers. Its blur rises
@@ -111,8 +113,7 @@ The screen (the topmost layer, not pixelated, over everything):
       the first frame (a DATA or MAP window that pops up is never blurred
       then sharpened); only when one stops lying on another does the
       blur fade back in. It
-      needs a Chrome with "HTML in canvas"; elsewhere the button leaves it
-      out. The pixel look stays: as the shader can't read what a paint
+      needs a Chrome with "HTML in canvas"; elsewhere there is no blur. The pixel look stays: as the shader can't read what a paint
       worklet draws, boxes are drawn by the same painter into images there.
       Only small decorations made with ::before and ::after are smooth.
     It is built from five stacked layers, each blurring about 1.7 times as
