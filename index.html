@@ -1093,6 +1093,10 @@
   .intro .btn { border-color: var(--g6); box-shadow: inset 0 0 0 var(--s-thin) #fff, 0 var(--ledge) 0 var(--g6); align-self: start; margin-top: 6rem; color: var(--ink); transition: opacity 0.5s ease; }
   .intro .btn:disabled { opacity: 0; } /* hidden until the words have finished arriving, then fades in */
   .intro .btn.gone { animation: btn-out 0.2s ease-in both; pointer-events: none; }
+  /* START, and the showcase button under it, together in the bottom row */
+  .intro-actions { align-self: start; display: flex; flex-direction: column; align-items: center; }
+  .intro-actions .btn { align-self: center; } /* each centred on the screen (not lined up on the left) */
+  .intro .showcase-btn { margin-top: 1rem; }
   /* each small letter pops in and bounces as it lands */
   @keyframes hi-pop {
     0% { opacity: 0; transform: translateY(0.35em) scale(0.6); }
@@ -1477,6 +1481,8 @@
      stay sharp. While the mouse is on one, a second copy of the cursor, above them,
      takes over from the one under the blur */
   .pixel-toggle.above-screen { z-index: 2147483000; }
+  /* the demo version: none of the corner buttons (see DEMO in the script) */
+  html.demo .dev-ctl { display: none !important; }
   .app-cursor.above-screen { z-index: 2147483100; }
 </style>
 </head>
@@ -1630,7 +1636,10 @@
 <section id="intro" class="intro" hidden>
   <p class="intro-hi" aria-label="Say hi to"></p>
   <h1 class="intro-name px" aria-label="FriendBot"></h1>
-  <button id="start-btn" class="btn" disabled>Start</button>
+  <div class="intro-actions">
+    <button id="start-btn" class="btn" disabled>Start</button>
+    <button id="showcase-btn" class="btn showcase-btn" disabled>Skip ahead preview : showcase</button>
+  </div>
 </section>
 
 <nav id="dock" class="dock" aria-label="Dock"></nav>
@@ -1646,8 +1655,10 @@
   <header id="mw-tab" class="dw-tab"><span>MAP</span><button id="mw-close" class="dw-close" aria-label="Close the map">[X]</button></header>
   <div class="mw-frame"><div id="mw-body" class="mw-body"></div><div id="mw-info" class="mw-info" hidden></div></div>
 </section>
-<button id="pixel-toggle" class="pixel-toggle above-screen" hidden></button>
-<button id="blur-toggle" class="pixel-toggle blur-toggle above-screen"></button>
+<!-- DEV CONTROLS (not shown in the demo version, see DEMO in the script; add ?dev to the URL
+     to bring them back): the pixel / blur toggles and the testing buttons -->
+<button id="pixel-toggle" class="dev-ctl pixel-toggle above-screen" hidden></button>
+<button id="blur-toggle" class="dev-ctl pixel-toggle blur-toggle above-screen"></button>
 <img class="app-cursor px-none" id="app-cursor" alt="" aria-hidden="true">
 <img class="app-cursor px-none" id="app-cursor-text" alt="" aria-hidden="true">
 <img class="app-cursor px-none" id="app-cursor-hand" alt="" aria-hidden="true">
@@ -1655,9 +1666,9 @@
 <div class="screen-blur px-none" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="screen-smudge px-none" aria-hidden="true"></div>
 <div class="screen-smudge smudge-mult px-none" aria-hidden="true"></div>
-<button id="skip-btn" class="pixel-toggle skip-btn above-screen" hidden>Skip</button> <!-- TEMPORARY: testing only -->
-<button id="resume-btn" class="pixel-toggle resume-btn above-screen" hidden>Resume chat</button> <!-- TEMPORARY: testing only -->
-<button id="preview-btn" class="pixel-toggle preview-btn above-screen">Preview disk</button> <!-- TEMPORARY: testing only -->
+<button id="skip-btn" class="dev-ctl pixel-toggle skip-btn above-screen" hidden>Skip</button> <!-- TEMPORARY: testing only -->
+<button id="resume-btn" class="dev-ctl pixel-toggle resume-btn above-screen" hidden>Resume chat</button> <!-- TEMPORARY: testing only -->
+<button id="preview-btn" class="dev-ctl pixel-toggle preview-btn above-screen">Preview disk</button> <!-- TEMPORARY: testing only -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="pixel-render.js"></script>
@@ -1676,6 +1687,12 @@
   // Pixel look on/off (pixel-render.js): the button bottom right. Hidden where the
   // look can't be drawn (it needs Chrome or Edge), where it is always off.
   // The choice is remembered in this browser; ?nopixel in the URL also turns it off.
+  // DEMO (the version shown to people): the corner buttons are hidden and the look is fixed:
+  // pixel look on, blur in shader mode (layers where the browser can't). The toggles and the
+  // testing buttons (Skip, Resume chat, Preview disk) and their code are kept, NOT IN USE in
+  // the demo. ?dev in the URL turns DEMO off and brings them back as before.
+  const DEMO = !new URLSearchParams(location.search).has('dev');
+  document.documentElement.classList.toggle('demo', DEMO);
   const pixelToggle = document.getElementById('pixel-toggle');
   function setPixel(on) {
     PixelRender.setEnabled(on);
@@ -1687,7 +1704,8 @@
     let saved = null;
     try { saved = localStorage.getItem('friendbot-pixel'); } catch (e) {}
     pixelToggle.hidden = false;
-    setPixel(saved !== 'off' && !new URLSearchParams(location.search).has('nopixel'));
+    if (DEMO) PixelRender.setEnabled(true); // (DEMO: always on; the saved choice and ?nopixel aren't read)
+    else setPixel(saved !== 'off' && !new URLSearchParams(location.search).has('nopixel'));
     pixelToggle.addEventListener('click', () => setPixel(!PixelRender.settings.on));
   }
 
@@ -1726,7 +1744,12 @@
   let savedBlur = null;
   try { savedBlur = localStorage.getItem('friendbot-blur'); } catch (e) {}
   const query = new URLSearchParams(location.search);
-  setBlur(query.has('noblur') ? 'off' : query.get('blur') || savedBlur, query.has('noblur') || query.has('blur'));
+  if (DEMO) setBlur('shader', false); // (DEMO: always the shader; falls back to layers where it can't run)
+  else setBlur(query.has('noblur') ? 'off' : query.get('blur') || savedBlur, query.has('noblur') || query.has('blur'));
+  // which blur is running, and why, for checking a browser (in the console)
+  console.info(BlurShader.supported
+    ? 'blur: shader (this browser has HTML-in-Canvas)'
+    : 'blur: layers. The shader needs HTML-in-Canvas: Chrome or Edge 157 or later (on by default there). This browser: ' + navigator.userAgent);
   blurToggle.addEventListener('click', () => setBlur(blurModes[(blurModes.indexOf(blurMode) + 1) % blurModes.length]));
 
   // ---------- cursor ("Cursor") ----------
@@ -2496,11 +2519,11 @@
     if (!still) setTimeout(again, waveAt + bigEnd + AGAIN);
     // START and the clock fade in together (0.5s) once the words have finished arriving
     // (after the big wave)
-    setTimeout(() => { $('start-btn').disabled = false; $('screen-clock').classList.add('on'); }, still ? 0 : waveAt + bigEnd);
+    setTimeout(() => { $('start-btn').disabled = false; $('showcase-btn').disabled = false; $('screen-clock').classList.add('on'); }, still ? 0 : waveAt + bigEnd);
     const welcome = document.querySelector('.step-welcome');
     welcome.classList.add('arriving');
     $('start-btn').addEventListener('click', async () => {
-      $('start-btn').classList.add('gone');
+      $('start-btn').classList.add('gone'); $('showcase-btn').classList.add('gone');
       document.documentElement.classList.remove('intro-on');
       const win = $('window');
       win.style.visibility = 'hidden';
@@ -3201,6 +3224,22 @@
       requestAnimationFrame(follow);
     })();
   }
+  // The disk straight in the middle of the screen, upright, back up (where diskToChat has
+  // carried it to just before it flips): for skipping ahead (the showcase button)
+  function diskInMiddle() {
+    diskMode = null;
+    disk.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    diskMove.style.transform = ''; diskTurn.style.transform = 'rotate(360deg)'; diskFlip.style.transform = 'rotateY(180deg)';
+    diskSide('back');
+    disk.querySelector('.face.back .cart-art').src = cartBack();
+    disk.querySelector('.face.front .cart-art').src = cartFront(0);
+    disk.style.setProperty('--disk-glint', `url("${cartFront(0)}")`); disk.classList.remove('shine');
+    $('disk-label').replaceChildren();
+    diskW = stackCardW();
+    const h = diskW * 166 / 134;
+    Object.assign(disk.style, { left: innerWidth / 2 - diskW / 2 + 'px', top: innerHeight / 2 - h / 2 + 'px', width: diskW + 'px', height: h + 'px', opacity: '1', clipPath: '' });
+    disk.hidden = false;
+  }
   // which side of the disk shows (the other is hidden outright)
   function diskSide(side) {
     disk.querySelector('.face.back').classList.toggle('off', side !== 'back');
@@ -3333,12 +3372,22 @@
     ls.forEach(s => { s.style.animation = ''; });
   }
 
-  async function diskToChat({ preview = false } = {}) {
+  // (direct: the disk is already in the middle (diskInMiddle): it fades in there and goes
+  // straight on to the flip)
+  async function diskToChat({ preview = false, direct = false } = {}) {
     const st = $('status');
     if (preview && matchMedia('(prefers-reduced-motion: reduce)').matches) { location.reload(); return; }
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { undockDisk(); enterChat(); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { undockDisk(); enterChat(); if (state.rows.length) { $('chat-empty').hidden = true; $('chat-main').hidden = false; } return; }
     const label = $('disk-label');
     Promise.resolve(diskFace).then(src => { if (src) { const img = el('img', 'px-none'); img.alt = ''; img.src = src; label.replaceChildren(img); } });
+    let r;
+    if (direct) {
+      r = disk.getBoundingClientRect();
+      disk.animate([{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+        .finished.then(() => disk.animate([{ transform: 'none' }, { transform: 'translateY(-0.45rem)' }],
+          { duration: 1700, easing: 'ease-in-out', iterations: Infinity, direction: 'alternate' }), () => {});
+      await wait(650);
+    } else {
 
     // One movement, no stops: it dips down into the socket and springs up out of it; on the
     // way up the writer starts to leave (and the part of the disk inside it shows), and from
@@ -3360,7 +3409,7 @@
 
     // carried to the middle, turning upright; the window and the icon close meanwhile. Once
     // there it floats, slowly rising and sinking, until the chat opens over it.
-    const r = disk.getBoundingClientRect(); // (its box, where it was docked: the spring moves only what's inside)
+    r = disk.getBoundingClientRect(); // (its box, where it was docked: the spring moves only what's inside)
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2) + 1.8 * rem;
     diskMove.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px)` }],
@@ -3381,6 +3430,7 @@
     document.documentElement.classList.add('dock-off');
     icons.forEach(b => b.getAnimations().forEach(a => a.cancel()));
     await wait(950 - 150 - 280 - 350 + 80);
+    }
 
     // in the middle: it flips over to its face
     // (lifted a little towards you as it turns; each face darkens as it turns away from you,
@@ -3449,7 +3499,8 @@
     // the chat opens: the icon arrives in the dock, then the window grows out of it, empty
     // (nothing on it shows until the card is in)
     enterChat({ focus: false });
-    $('port').classList.add('empty'); $('chat-empty').classList.add('arriving'); // (the slot is there; the card, and what's on the window, come once it's in)
+    const hasRows = state.rows.length > 0; // (a conversation coming back, the showcase's: its messages, not the empty start)
+    $('port').classList.add('empty'); if (!hasRows) $('chat-empty').classList.add('arriving'); // (the slot is there; the card, and what's on the window, come once it's in)
     document.documentElement.classList.remove('dock-off');
     const icon = $('dock').querySelector('button');
     if (icon) icon.classList.add('launch');
@@ -3465,12 +3516,22 @@
     meet.classList.add('out');
     disk.classList.remove('shine'); // (fades as it goes in)
     await plugDisk();
-    arriveChat(); // (not waited for)
+    if (hasRows) {
+      $('chat-empty').hidden = true; $('chat-main').hidden = false;
+      // its messages come in one by one, top down, as a conversation does going into the archive
+      scrollOwn(); fitFeed({ follow: true });
+      const frame = listOwn.parentElement.getBoundingClientRect();
+      const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      $('chat-main').querySelector('.chat-head').animate([{ opacity: 0, transform: 'translateY(-0.6rem)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: ease, fill: 'backwards' });
+      const shown = [...listOwn.children].filter(n => { const b = n.getBoundingClientRect(); return b.bottom > frame.top && b.top < frame.bottom; });
+      shown.forEach((n, i) => n.animate([{ opacity: 0, transform: 'translateY(0.5rem)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 170 + i * 70, easing: ease, fill: 'backwards' }));
+      $('message-input').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 170 + shown.length * 70, easing: ease, fill: 'backwards' });
+    } else arriveChat(); // (not waited for)
     meet.style.zIndex = '';
     document.documentElement.classList.remove('smudge-later'); // the rainbow fades back in, already on the chat window's corner
     meet.hidden = true;
     if (preview) { await wait(2500); location.reload(); return; } // (TEMPORARY: a preview ends back at the start)
-    $('start-input').focus();
+    $(hasRows ? 'message-input' : 'start-input').focus();
   }
 
   // ============================================================
@@ -4360,6 +4421,20 @@
     win.style.visibility = '';
     finishSetup({ preview: true });
   });
+  // a saved conversation's messages, shown as they are (no typing out, no voices)
+  function showSavedRows(data) {
+    for (const m of data || []) {
+      const source = m.source_conversation_id ? {
+        convId: m.source_conversation_id, name: m.source_display_name, messageId: m.source_message_id,
+        photoPath: m.source_photo_path, mood: m.source_mood
+      } : null;
+      const { row, lab, msg } = makeRow(m.sender, ownLabel(m.sender, source));
+      setOwnLabel(lab, m.sender, source);
+      msg.textContent = m.content;
+      state.rows.push({ sender: m.sender, text: m.content, at: new Date(m.created_at), source, lab });
+      listOwn.appendChild(source ? wrapSource(row, source) : row);
+    }
+  }
   const RESUME_KEY = 'friendbot-last-chat';
   function rememberChat() {
     const r = new FileReader();
@@ -4393,21 +4468,69 @@
       voiceRecorded: saved.recorded, number: saved.number, startedAt: new Date(saved.startedAt)
     });
     if (saved.photo) { state.photoBlob = await (await fetch(saved.photo)).blob(); state.photoUrl = URL.createObjectURL(state.photoBlob); }
-    // its messages, shown as they are (no typing out, no voices)
-    for (const m of data || []) {
-      const source = m.source_conversation_id ? {
-        convId: m.source_conversation_id, name: m.source_display_name, messageId: m.source_message_id,
-        photoPath: m.source_photo_path, mood: m.source_mood
-      } : null;
-      const { row, lab, msg } = makeRow(m.sender, ownLabel(m.sender, source));
-      setOwnLabel(lab, m.sender, source);
-      msg.textContent = m.content;
-      state.rows.push({ sender: m.sender, text: m.content, at: new Date(m.created_at), source, lab });
-      listOwn.appendChild(source ? wrapSource(row, source) : row);
-    }
+    showSavedRows(data);
     enterChat({ focus: false });
     if (state.rows.length) { $('chat-empty').hidden = true; $('chat-main').hidden = false; scrollOwn(); $('message-input').focus(); }
     else $('start-input').focus();
+  });
+
+  // ---------- SKIP AHEAD PREVIEW : SHOWCASE (the button under START) ----------
+  // Skips setup straight to "Nice to meet you" as the profile "showcase": the default
+  // (placeholder) photo, the default voice, a random kaomoji. The first time, it is made like
+  // any profile (photo uploaded, conversation saved: a normal row, nothing new in the store)
+  // and its id is remembered in this browser; every time after, that same conversation opens,
+  // with its messages so far.
+  const SHOWCASE_KEY = 'friendbot-showcase';
+  let showcaseBusy = false;
+  $('showcase-btn').addEventListener('click', async () => {
+    const btn = $('showcase-btn');
+    if (showcaseBusy || saving || state.conversationId) return;
+    showcaseBusy = true; btn.disabled = true; btn.textContent = 'Loading…';
+    let saved = null, rows = [], card = null;
+    try { saved = JSON.parse(localStorage.getItem(SHOWCASE_KEY)); } catch (e) {}
+    const photoBlob = await placeholderPhoto();
+    try {
+      if (saved) {
+        card = await getCard(saved.id);
+        if (!card) saved = null; // (gone from the store: made again)
+        else {
+          const { data, error } = await supabaseClient.rpc('get_conversation_transcript', { target_conversation_id: saved.id });
+          if (error) throw error;
+          rows = data || [];
+        }
+      }
+      if (!saved) {
+        const id = crypto.randomUUID(), photoPath = id + '.jpg';
+        const mood = KAOMOJI[Math.floor(Math.random() * KAOMOJI.length)];
+        const up = await supabaseClient.storage.from('conversation-photos').upload(photoPath, photoBlob, { contentType: 'image/jpeg' });
+        if (up.error) throw up.error;
+        const { error } = await supabaseClient.from('conversations').insert({ id, display_name: 'showcase', photo_path: photoPath, mood, voice_pitch: DEFAULT_VOICE_PITCH });
+        if (error) throw error;
+        card = await getCard(id);
+        saved = { id, mood, startedAt: new Date() };
+        try { localStorage.setItem(SHOWCASE_KEY, JSON.stringify(saved)); } catch (e) {}
+      }
+    } catch (err) {
+      console.error(err);
+      btn.textContent = 'Showcase failed: try again'; btn.disabled = false; showcaseBusy = false;
+      return;
+    }
+    Object.assign(state, {
+      conversationId: saved.id, name: 'showcase', mood: card?.mood || saved.mood, voicePitch: DEFAULT_VOICE_PITCH, voiceRecorded: false,
+      number: card?.number, startedAt: card?.startedAt || new Date(saved.startedAt), photoBlob, photoUrl: URL.createObjectURL(photoBlob)
+    });
+    showSavedRows(rows);
+    // the intro goes; the screen is as it is just before "Nice to meet you": only the sky
+    recording = false; voiceRun++; stopCamera();
+    btn.classList.add('gone'); $('start-btn').classList.add('gone');
+    $('intro').hidden = true;
+    win.style.visibility = 'hidden';
+    document.documentElement.classList.add('dock-off', 'smudge-later');
+    document.documentElement.classList.remove('intro-on');
+    $('screen-clock').classList.add('on');
+    diskFace = dotPhoto(state.photoUrl, { cols: 58, aspect: 1 });
+    diskInMiddle();
+    diskToChat({ direct: true });
   });
 
   for (const id of ['start-input', 'message-input']) {

@@ -72,6 +72,14 @@ The screen (the topmost layer, not pixelated, over everything):
     and out of it. The start screen and setup keep the stronger ring, but
     only part of it shows at a time: it sits inside big soft patches
     (85% x 95% of the screen, solid in their middle quarter) that wander. It is the very top layer, over the smudge.
+    DEMO VERSION (the default, what people are shown): none of the corner
+    buttons below show, and the look is fixed: pixel look on, blur in
+    shader mode (layers where the browser can't run the shader: it needs
+    Chrome or Edge 157 or later; the console says which blur is running
+    and, if layers, which browser this is). Saved
+    choices and ?nopixel / ?blur= are ignored. The buttons and their code
+    are kept but not in use; ?dev in the URL brings them all back as
+    described here.
     The corner buttons (pixel, blur, skip) sit above the blur and rainbow,
     so they stay sharp; the cursor is drawn over them while on one.
     RESUME CHAT (TEMPORARY, for testing): a corner button above BLUR,
@@ -518,6 +526,22 @@ Intro (before the app opens)
     the page background until the sky is drawn over it).
   - The rainbow smudge on the screen is hidden during the intro and fades
     in (1.2s) once the app window has opened.
+  - SKIP AHEAD PREVIEW : SHOWCASE: a second button, 1rem under START (same
+    style), fading in with it. Both buttons are centred on the screen. It skips setup straight to "Nice to meet
+    you" as the profile "showcase": the default placeholder photo, the
+    default voice, a random kaomoji. The intro goes, the card fades in
+    face down in the middle of the sky, flips, "Nice to meet you,
+    showcase", then the chat opens and the card plugs in, as at the end
+    of setup. The first time, it is made like any profile (its photo
+    uploaded and its conversation saved as a normal row: nothing new in
+    the store's design) and its id is remembered in this browser; every
+    click after that opens that same conversation, with its messages so
+    far, which come in one by one once the card is in, as going into the
+    archive does: the header first, then the messages in view from the
+    top down (70ms apart, each rising 0.5rem as it fades in), then the
+    input (if it has been removed from the store, a new one is made). It is
+    per browser: another computer makes its own "showcase" the first time.
+    If it fails, the button says so and can be pressed again.
   - START: the button disappears, the app's icon arrives in the dock (it
     pops up and bounces, like an app opening in a modern dock; its lines
     stay crisp and one pixel the whole way, never drawn small and
