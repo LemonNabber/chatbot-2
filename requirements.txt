@@ -1,294 +1,1143 @@
-FriendBot UI requirements
-Nov 23, 2026 · @Beck
-Concept
-Type and colour draw the line between the two sides of FriendBot: the obscured side that feels like one friendly being, and the visible side that shows it is made of other people's data. Every rule below serves that line.
-• Obscured (FRIEND.BEGIN, FRIEND.START): the setup assistant and the chat as a single bot. Friendly, rounded, calm.
-• Visible (FRIEND.VISIBLE): the same chat with the sources shown: names, faces, and the conversations each reply came from.
-• Archive (FRIEND.VISIBLE_ARCHIVE): another person's past conversation, opened from a source. Greyscale, with the panel colours flipped.
-The look is retro calm technology: an old desktop OS, a sky wallpaper, soft glows, plain outlines, slow typing. The calm surface is meant to sit uneasily with what the tool reveals.
-The mockups are the reference. Where this doc says otherwise, it is a deliberate correction, listed in "Corrections to the mockups".
-Fonts
-Three typefaces, three roles. A font is never used outside its role.
-Font
-Role
-Meaning
-Used for (summary)
-Cosette Texte
-Interface
-The machine you operate
-Buttons, labels, step titles, inputs, user cards, window controls
-Balsamiq Sans
-The friend
-The illusion of one friendly being
-Setup headlines and body text, every bot message
-OT Bulb Monoline
-Data
-What is stored and reused
-Every sent user message, window titles, the status terminal
-OT Bulb Monoline in the user's own messages, even on the obscured side, quietly foreshadows that those messages are data for future conversations.
-Loading:
-• All three are self-hosted as .woff2 files in /fonts, loaded with @font-face and font-display: block. Text never flashes in a fallback font, so the font logic is never briefly wrong.
-• Balsamiq Sans is free (Google Fonts, OFL), in Regular and Bold.
-• Cosette Texte is also free on Google Fonts, where it is spelled Cossette Texte (two s's). OT Bulb Monoline is commercial: it needs a web licence and the font files from you (see Open questions).
-• Fallbacks if a file fails: Cosette Texte → "Arial Narrow", sans-serif; Balsamiq Sans → "Comic Neue", sans-serif; OT Bulb Monoline → ui-monospace, monospace.
-• Kaomoji and symbols (Д, ω, ▽, ☆, ♪, ゞ) are outside these fonts' character sets. They fall back to "Noto Sans JP", "Noto Sans Symbols 2", sans-serif at the same size.
-Which font where
-Every text element has exactly one font, and it stays the same in every mode. Only colour and labels change between obscured, visible and archive.
-Element
-Font
-Example
-Window title bar (the path)
-OT Bulb Monoline
-FRIEND.BEGIN, FRIEND.VISIBLE_ARCHIVE REBECCA > LEMON
-Status terminal
-OT Bulb Monoline
-[STATUS] Voice: Success
-Sent user message
-OT Bulb Monoline
-I like it with jasmine tea!
-Context line in a source block
-OT Bulb Monoline, muted
-I like tea more than coffee
-Headline
-Balsamiq Sans Bold
-Welcome, What's on your mind?
-Setup body text
-Balsamiq Sans Regular
-Welcome to the FriendBot Setup Assistant! …
-Bot message
-Balsamiq Sans Regular
-Do you like boba
-Step title
-Cosette Texte
-SAY “HELLO”, SNAP A SELFIE, HOW DO YOU FEEL?
-Button
-Cosette Texte
-INITIATE, CONTINUE, ENTER ARCHIVE ↗
-Input: placeholder and typed draft
-Cosette Texte
-YOUR NAME, START THE CONVERSATION, what, was that the wrong answer?
-Message row label
-Cosette Texte
-YOU, BOT, REBECCA, ARU
-User card
-Cosette Texte
-#1235 REBECCA … 15 MIN … 20
-Small UI text
-Cosette Texte
-00:00, 01:30, ABC, the sidebar count
-Kaomoji choices
-Cosette Texte + symbol fallback
-(˘ᴗ˘)
-The perception rule. A message is always set in the font the person in that conversation saw it in. Their own messages are OT Bulb Monoline; the bot's replies to them are Balsamiq Sans. This holds in the live chat, the visible view and the archive. Example: Lemon's “ok” is OT Bulb Monoline in Lemon's archive (Lemon typed it), but Balsamiq Sans in Rebecca's chat (Rebecca received it from the bot).
-Draft and sent. Text in the input box is Cosette Texte, because it is still part of the interface. When sent, it reappears as a row in OT Bulb Monoline: the moment it becomes data.
-Context lines. In a source block, the line that prompted the reused reply was never seen by the person whose chat this is. It is shown as raw data: OT Bulb Monoline, muted grey, with its label in muted Cosette Texte. The reused reply itself keeps the font it had in this chat.
-Window titles are data. The title bar names the system's current location like a file path, so it uses the data font. Clickable window controls (the eye toggle, dock icons) are icons, not text.
-Type scale and sizing
-All text uses six sizes, set in rem. The root size follows the screen, so the whole window scales as one object, like the mockups.
-Root size: html { font-size: clamp(14px, min(1.25vw, 2vh), 24px); }. On a 1544 × 1000 screen (the mockups' size) that is about 19px. Spacing, window sizes and radii are also in rem. The one exception is border widths (1px and 2px), which stay in px so they land exactly on the pixel filter's grid.
-Token
-Size
-Used for
---text-display
-4.5rem
-Headlines (Welcome, What's on your mind?)
---text-xl
-1.375rem
-Setup body text
---text-lg
-1.125rem
-Step titles, buttons, inputs, message labels, all messages, kaomoji
---text-md
-1rem
-Window title bar, status terminal
---text-sm
-0.875rem
-User card, source-block label, ENTER ARCHIVE
---text-xs
-0.75rem
-Timeline ticks, step-rail ABC, sidebar count
-Other rules:
-• Weight: Balsamiq Sans Bold for headlines only. Everything else is Regular. No synthetic bold or italics.
-• Case: Cosette Texte labels, buttons, step titles, placeholders and user cards are uppercase (text-transform: uppercase). Typed drafts keep the user's own case. OT Bulb Monoline and Balsamiq Sans text is shown exactly as written.
-• Line height: 1.05 for headlines, 1.35 for body text and messages, 1.2 for single-line UI text.
-• Letter spacing: 0.02em for Cosette Texte, −0.01em for headlines, none for the other two.
-• Alignment: headlines and setup body text are centred. In message rows the label is left-aligned and the message right-aligned.
-• Screen size: the layout is for landscape screens 1024px wide or more. Phone layouts are out of scope for now.
-The user card
-Every time a person's info appears, it appears as the same two-row card, with the same fields in the same order and at the same size. The only variation: the obscured side leaves out the conversation number.
-Layout, left to right:
-Row
-Contents
-Top
-#1235 · REBECCA · (˘ᴗ˘) · clock icon 15 MIN · speech-bubble icon 20
-Bottom
-5:32 AM 2027, right-aligned
-Field
-What it shows
-Format
-Conversation number
-A short public number for the conversation
-# + number. Left out on the obscured side
-Name
-The name entered in setup
-Uppercase
-Mood
-The kaomoji picked in setup, stored as conversations.mood
-As picked
-Duration
-Time from first to last message
-15 MIN; under a minute <1 MIN; an hour or more 1 HR 5 MIN
-Message count
-Messages in the conversation, both sides
-Number
-Started
-When the conversation began
-5:32 AM 2027 (time, then year)
-Style: Cosette Texte at --text-sm, a 1px border in the text colour, a 1px rule between the rows, 0.2rem 0.4rem padding, width fitted to its content. Icons are 1em line icons in the text colour. In the archive the card flips to white on black.
-Where it appears:
-• Chat header, centre: the person whose chat this is (no number on the obscured side).
-• Visible sidebar, top: the contributor currently selected.
-• Source block label: whose conversation a reused reply came from.
-• Archive header: the person whose conversation is open.
-Modes and colour
-The interface is black, white and grey everywhere; the only colours are the sky wallpaper and the faint pastel glow. The archive removes the glow's colour too and flips the panels to black.
+FRIENDBOT UI REQUIREMENTS
+Updated Nov 28, 2026 · @Beck
 
-Obscured
-Visible
-Archive
-Title bar
-FRIEND.BEGIN / FRIEND.START
-FRIEND.VISIBLE
-FRIEND.VISIBLE_ARCHIVE REBECCA > LEMON
-Eye icon (title bar, right)
-Closed
-Open
-Open
-Panels
-White
-White
-Black
-User row
-White, 2px grey border, black text
-Same
-Same (unchanged)
-Bot row
-Black, white text
-Same
-Black, 2px white border, white text
-Row labels
-YOU / BOT
-Names (REBECCA / ARU)
-Names
-User card
-Black on white, no number
-Black on white
-White on black
-Glow behind the content
-Pastel
-Pastel
-Grey
+Contents
+  1. The idea
+  2. Two layers: the app and the screen
+  3. Colours and strokes
+  4. Fonts and text sizes
+  5. Components
+  6. Screens
+  7. Modes at a glance
+  8. Corrections to the mockups
+  9. Open questions
+  10. Build notes
+
+The mockups are the reference. Where this doc says something different, it is on
+purpose (see section 8).
+
+
+======================================================================
+1. THE IDEA
+======================================================================
+
+FriendBot has two sides, and type and colour draw the line between them:
+
+  Obscured   FRIEND.BEGIN, FRIEND.START
+             The setup assistant and the chat, as one friendly bot.
+             Friendly, rounded, calm.
+
+  Visible    FRIEND.VISIBLE
+             The same chat with its sources shown: the names, faces and
+             conversations each reply came from.
+
+  Archive    FRIEND.VISIBLE_ARCHIVE
+             Another person's past conversation, opened from a source.
+             Greyscale, with the panel colours flipped.
+
+The look is retro calm technology: an old desktop OS, a sky wallpaper, soft
+glows, plain outlines, slow typing. The calm surface is meant to sit uneasily
+with what the tool reveals.
+
+
+======================================================================
+2. TWO LAYERS: THE APP AND THE SCREEN
+======================================================================
+
+Think of it like a fourth wall. The pixelated layer IS the app: everything
+inside it is drawn in pixels. On top of it sit screen effects, like light on
+a monitor's glass. They are not part of the interface and are NOT pixelated.
+
+The app (pixelated):
+  - Windows, panels, buttons, icons, photos, the cursor. (The wallpaper is
+    the plain photo, not pixelated.)
+  - Text: only the headlines (the Display size: "Welcome", "What's on your
+    mind?") are pixelated. All other text stays smooth.
+
+The screen (the topmost layer, not pixelated, over everything):
+  - A soft white glow around the windows, drawn over them: outward a thin
+    pale rim hugging the edge, then a wider, fainter glow that fades smoothly
+    into the sky (about 1rem). It reaches inward only a third as far (about
+    0.33rem). On the app window it only
+    goes round the white part: it stops at the black title bar, and is faint
+    where it ends at the top (20%), full at the bottom. DATA and MAP have no
+    glow: just a thin, even white outline (thin stroke) round their outside,
+    including the grey band and black line along the bottom.
+  - A dreamy, progressive blur: clear in the centre of the screen, growing
+    stronger towards the edges. The clear area drifts slowly and the blur
+    gently strengthens and eases off. Once the chat starts it changes
+    (easing over 6s): it reaches further in from the edges, is about an
+    eighth as strong, and is sparse: it only shows inside three large
+    soft patches that wander slowly around the screen, so things drift in
+    and out of it. The start screen and setup keep the stronger ring, but
+    only part of it shows at a time: it sits inside big soft patches
+    (85% x 95% of the screen, solid in their middle quarter) that wander. It is the very top layer, over the smudge.
+    The corner buttons (pixel, blur, skip) sit above the blur and rainbow,
+    so they stay sharp; the cursor is drawn over them while on one.
+    RESUME CHAT (TEMPORARY, for testing): a corner button above BLUR,
+    shown during the intro and setup once a chat has been made in this
+    browser. It skips setup and opens the most recent chat made here (its
+    profile is saved in this browser when the card is issued), loading
+    its messages from the store, ready to type. It hides once in chat.
+    PREVIEW DISK (TEMPORARY, for testing): a corner button above RESUME
+    CHAT, shown during the intro and setup. It plays the end of setup (the
+    writer typing out the card, the disk bouncing in its slot, dipping,
+    being pulled out, carried to the middle and flipped, "Nice to meet
+    you") with stand-in details (the name typed so far or "Preview", a
+    placeholder photo, a made-up card number). Nothing is uploaded or
+    saved (only the read-only store counts are asked for); when it
+    finishes, the page reloads to the start.
+    A BLUR button, above the pixel one in the bottom right, goes round
+    LAYERS, SHADER and OFF; the choice is remembered in this browser.
+    Two versions that otherwise behave the same:
+    - Layers (the default): the stacked layers described below.
+    - Shader (blur-shader.js): one blur whose radius changes smoothly from
+      pixel to pixel, so no two blur amounts show on top of each other. On
+      the setup screens it is 0.7 as strong as the layers. Its blur rises
+      from clear very slowly at first and then faster, towards the edges
+      (--shader-curve 2; 1.3 in the chat, where it is already faint). On the
+      setup screens it also starts nearer the middle than the layers
+      (--shader-reach 0.12). Over the voice and camera interfaces, and over
+      any window lying on top of another, only 30% of the blur is left,
+      coming back over 1.5rem outside them. That easing is there from
+      the first frame (a DATA or MAP window that pops up is never blurred
+      then sharpened); only when one stops lying on another does the
+      blur fade back in. It
+      needs a Chrome with "HTML in canvas"; elsewhere the button leaves it
+      out. The pixel look stays: as the shader can't read what a paint
+      worklet draws, boxes are drawn by the same painter into images there.
+      Only small decorations made with ::before and ::after are smooth.
+    It is built from five stacked layers, each blurring about 1.7 times as
+    much as the one before, with overlapping fades. The steps are not evenly
+    spaced: they are packed close together next to the clear centre and
+    spread further apart towards the edges, so the blur eases into clear. Its drift eases in and out of each move. For speed it moves
+    in steps, not every frame: 15 a second for the layers, 24 for the
+    shader, 8 for the rainbow.
+  - The rainbow smudge: the image assets/photos/rainbow.png, less pronounced
+    over dark colours: over black about half as strong as over white
+    (two copies in step: one at normal blend, 55%, and one multiplied at
+    50%, which tints only as much as what's under it is light). 60% of the screen wide and
+    67.5% tall. The middle of its colour sits over the window's upper left
+    (about a third of the way across and just under 30% of the way down
+    the window), so it spreads from past the window's left edge to about
+    three quarters across its top half. It wavers and drifts very slightly. It is not part of any
+    window: it is on the screen layer, above everything in the app (and the
+    cursor), right under the blur.
+
+
+======================================================================
+3. COLOURS AND STROKES
+======================================================================
+
+The interface is black, white and grey. The only colours are the sky
+wallpaper and the screen smudge (the panel itself is plain white).
+
+Greys
+  Grey 1   #EBEBEB
+  Grey 2   #D6D4D4
+  Grey 3   #878787
+  Grey 4   #AAAAAA
+  Grey 4.5 #B8B7B7   The outline of the voice recorder's screen
+  Grey 5   #F3F3F3
+  Grey 6   #444444   Dark grey, halfway between grey 3 and black: the
+                     intro's FriendBot outline and START outline, the
+                     windows' bottom band
+
+Other colours
+  Ink       #050708   Title bar, bot rows, text
+  Paper     #FFFFFF   Panels, user rows, the chat window
+  Muted     #9A9A9A   Context lines, inactive step-rail icons
+  Tint      #DFE9E8   Voice graph, empty portrait slot
+  Sidebar   #0B0B0B   Visible-mode sidebar
+  Glow      #FFF4DC, #EEF2FF, #FFECEF at about 60% opacity, heavily blurred:
+            the soft light behind the content inside the chat window
+
+Strokes (outline widths)
+  Fine     0.1rem
+  Thin     0.15rem
+  Medium   0.2rem
+  Thick    0.4rem
+
+  Every outline in the app uses one of these four. They follow the page's
+  root size, so a stroke is the same width everywhere (thin is about 3px at
+  the mockups' screen size).
+  - Fine: the voice graph's lines (frame, dashes, pitch line, playhead,
+    pitch bracket), every line icon (including the dock's), the card outline
+    drawing, and the archive map's links, markers and brackets. A drawing's
+    size doesn't change its line weight.
+  - Thin: the default for every outline and divider line.
+  - Medium: the bottom edge of buttons and of the pop-ups on the setup
+    screens (the voice recorder, the camera, the status bubble). The extra
+    thickness grows outward, below the box, not into it: the outline is thin
+    all round, with a ledge in the outline colour just under the box that
+    follows its rounded corners, for a slight 3D edge.
+  - Windows (the app window and the DATA and MAP windows) have a deeper
+    bottom edge, also below the box and following its rounded corners:
+    under their black bottom line, a dark grey (grey 6) band (thin), then a
+    black line (fine). The glow
+    goes round the outside of it.
+  - Thick: not used yet.
+  The wallpaper's scanlines are part of the wallpaper image, not strokes.
+
+
+======================================================================
+4. FONTS AND TEXT SIZES
+======================================================================
+
+Four fonts. A font is never used outside its role.
+
+  GT Pressura Mono   INTERFACE: the machine you operate
+                     Buttons, labels, inputs, user cards, window controls,
+                     and every sent user message. Regular weight only, at
+                     every size.
+  Noto Sans          KAOMOJI: the faces, in the mood grid and on user cards
+  Balsamiq Sans      THE FRIEND: the illusion of one friendly being
+                     Setup headlines and body text, every bot message, and
+                     the grey setup prompts (SAY "HELLO", SNAP A SELFIE, HOW
+                     DO YOU FEEL?, YOUR NAME, TRY AGAIN) in Regular
+  OT Bulb Monoline   DATA: what is stored and reused
+                     Window titles, the status terminal, context lines
+
+Rules
+  - Each text element has exactly one font, the same in every mode. Only
+    colour and labels change between modes.
+  - The perception rule: a message is always shown in the font the person in
+    that conversation saw it in. Their own messages are GT Pressura Mono; the
+    bot's replies to them are Balsamiq Sans. This holds in the live chat, the
+    visible view and the archive.
+    Example: Lemon's "ok" is GT Pressura Mono in Lemon's archive (Lemon typed
+    it) but Balsamiq Sans in Rebecca's chat (the bot said it to Rebecca).
+  - Draft and sent: text in the input box is GT Pressura Mono, and once
+    sent it reappears as a row in the same font, as typed (not uppercased).
+  - Context lines: in a source block, the line that prompted the reused reply
+    was never seen by this chat's person, so it is raw data: OT Bulb
+    Monoline, light grey (#C4C4C4), with its label in the same grey, in a
+    dashed light grey (#D6D4D4) outline; the dashes show with the pixel
+    look on too. The reused
+    reply keeps the font it had in this chat.
+  - Window titles are data: the title bar shows the current location like a
+    file path, in OT Bulb Monoline. Clickable controls (eye toggle, dock) are
+    icons, not text.
+
+Examples
+  Window title         OT Bulb Monoline     FRIEND.VISIBLE_ARCHIVE REBECCA > LEMON
+  Status terminal      OT Bulb Monoline     WRITE name ... "lemon" OK
+  Sent user message    GT Pressura Mono     I like it with jasmine tea!
+  Context line         OT Bulb, muted       I like tea more than coffee
+  Headline             Balsamiq Sans Bold   Welcome / What's on your mind?
+  Setup body text      Balsamiq Sans        Welcome to the FriendBot Setup...
+  Bot message          Balsamiq Sans        Do you like boba
+  Step prompt          Balsamiq Sans        SAY "HELLO", HOW DO YOU FEEL?
+  Button               GT Pressura Mono     INITIATE, ENTER ARCHIVE ↗
+  Input                GT Pressura Mono     YOUR NAME, START THE CONVERSATION
+  Row label            GT Pressura Mono     YOU, BOT, REBECCA
+  User card            GT Pressura Mono Light #1235 REBECCA ... 15 MIN ... 20
+  Small UI text        GT Pressura Mono     0.0S, step numbers, the sidebar count
+  Kaomoji choice       Noto Sans            (˘ᴗ˘)
+
+Loading
+  - Fonts load with font-display: block, so text never flashes in the wrong
+    font.
+  - GT Pressura Mono: assets/fonts/GT Pressura Mono Regular Regular.otf,
+    the Regular weight only (it has full punctuation; ↗ falls back). It is
+    used for every weight, so nothing is ever lighter, heavier or fake
+    bold. A web licence is needed before launch.
+  - Noto Sans: free (Google Fonts), for the kaomoji; characters it lacks
+    come from Noto Sans JP / Noto Sans Symbols 2.
+  - Balsamiq Sans: free (Google Fonts), Regular and Bold.
+  - OT Bulb Monoline: commercial; needs a web licence and the files.
+  - Fallbacks: GT Pressura Mono -> ui-monospace; Balsamiq Sans ->
+    Comic Neue; OT Bulb Monoline -> ui-monospace. Kaomoji and symbols (Д ω ▽ ☆ ♪ ゞ)
+    fall back to Noto Sans JP / Noto Sans Symbols 2 at the same size.
+
+Text sizes (in rem)
+  Display   4.5rem     Headlines
+  Demand    2rem       Setup prompts
+  XL        1.375rem   Setup body text
+  UI        1.145rem   The small interface text, all one size: buttons,
+                       message rows (labels and messages), the message
+                       input, START THE CONVERSATION, the name input.
+                       20px on the 1512 x 982 Figma canvas.
+  LG        1.125rem   (spare)
+  MD        1rem       Window title bar, status terminal, kaomoji
+  SM        0.875rem   User card, source-block label, ENTER ARCHIVE
+  XS        0.75rem    Timeline ticks, step numbers, sidebar count
+
+  The root size follows the screen, so the whole window scales as one object:
+  html { font-size: clamp(10px, min(1.2vw, 1.78vh), 22px) } (about 18px on a
+  1544 x 1000 screen, the mockups' size), so the chat window always fits. Everything is in rem: spacing,
+  sizes, radii, strokes and letter spacing. The one exception is the user
+  card, which may use em (its icons are 1em, matching its text).
+
+Other text rules
+  - Main buttons and the recorder's button: 3.05rem tall (1.25 x the cursor), 2rem of space left
+    and right. Main button text is UI (1.145rem).
+  - Weight: Balsamiq Sans Bold for headlines only. All GT Pressura Mono
+    text (buttons, small text, everything) is Regular. Everything else
+    Regular, including the step prompts.
+    No fake bold or italics.
+  - Case: GT Pressura Mono labels, buttons, step prompts, placeholders and user
+    cards are uppercase. Typed drafts and sent user messages keep the user's
+    own case. OT Bulb Monoline and Balsamiq Sans text shows exactly as
+    written.
+  - Line height: 1.05 headlines, 1.35 body text and messages, 1.2 one-line
+    UI text.
+  - Letter spacing: 0.02rem GT Pressura Mono, -0.045rem headlines, none
+    otherwise.
+  - Alignment: headlines and setup body text centred. In message rows, the
+    label is on the left and the message on the right.
+  - Screens: landscape, 1024px wide or more. Phones are out of scope.
+
+
+======================================================================
+5. COMPONENTS
+======================================================================
+
+Buttons
+  - Fill: left-to-right gradient, grey 1 -> grey 2.
+  - Inner outline: thin, white.
+  - Outer outline: grey 3. Thin, with a medium bottom (the ledge, above).
+  - Padding: 0.75rem.
+  - Corners: 0.3rem radius.
+
+Main app window
+  - Fill: grey 5.
+  - Corners: 1.05rem radius. Each window or panel inside it is 0.1rem less
+    rounded than the one around it, with one overall minimum: no corner goes
+    below 1rem.
+  - Padding 0.5rem.
+  - The visible gap around the panel is equal on all sides, measured from the
+    title bar's bottom edge at the top (the title bar's shadow sits inside
+    that gap) and from the window's inner outline elsewhere.
+  - The panel inside (the white area, outlined thin in grey 4, one grey
+    lighter than the window's lines) has 0.75rem padding inside
+    it, and its content lines up to a 12-column grid with no gutters.
+  - Inner outline: thin, a gradient from black at the bottom to grey 3 at the
+    top. Below the window: the windows' deeper bottom edge (see Line
+    weights): a grey 6 band (thin), then a black line (fine).
+  - No white outer outline: only the glow goes round the outside.
+  - Title bar: black, 2.25rem tall. The path on the left, the eye toggle on
+    the right (chat windows only), with what it does written beside it in
+    the title's font: VIEW (in start mode), HIDE (in visible mode).
+    In the archive there is no eye: EXIT ARCHIVE stands in its place (same
+    font, same hover bar), and takes you straight back to your own chat in
+    visible mode (with the card swap, as going several steps back).
+  - The eye toggle: a closed eye (a lid curve with three lashes hanging
+    down) when the bot's sources are hidden, an open eye (an almond with a
+    big solid pupil) when they are shown, thin white lines. When it
+    changes it passes through a half-open frame (narrow eye, lashes
+    flipped up) for 0.09s, like a blink. The eye is drawn smooth (no pixel
+    look).
+  - Hovering the eye toggle opens the same bar as choosing a kaomoji: it
+    grows from nothing at the middle with the same ease, a little wider
+    and taller than the eye, inverting it (white bar, black eye on the
+    black title bar). It closes the same way when the mouse leaves.
+  - The eye toggle isn't there at first: it appears once you have sent 5
+    messages (straight away if a chat is resumed with 5 or more). It
+    arrives as that hover bar: the bar opens from the middle, and only
+    what is under it shows, so the eye is revealed (inverted) as it
+    widens; after a moment (0.15s) the bar closes again and the eye stays.
+    From then until it is first clicked, the eye icon slowly blinks between
+    white and light grey (grey 2), 1.4s each way (still while hovered; off
+    with reduced motion). Coming back to a chat where it is already there,
+    in start mode, it blinks the same way.
+  - Under the title bar, inside the window's outline: a 5px drop shadow, a
+    gradient from grey 4 to grey 5.
+  - A light, wide, very faded drop shadow under every window (the app
+    window and the data windows): black at 18%, 1.5rem down, 5rem blur.
+  - Size: setup 65 x 43rem, chat 88 x 51rem (nearly all the space above the dock;
+    capped to the margins on smaller screens), centred on the screen.
+  - Soft shadow: light, to the bottom right (0.4rem across, 0.5rem down,
+    1.4rem blur, #3D3B3F at 10%). Under the voice recorder box and the camera
+    body; and cast by a window onto any window beneath it, never onto the
+    wallpaper.
+  - Margin: no window comes closer than 0.75rem to an edge of the screen, or
+    to the dock's strip along the bottom (3.4rem tall, the full width), so a
+    window never covers the dock. None can be dragged past this, and on a
+    small screen windows shrink to fit it.
+  - Moving: in the chat, the app window drags by its title bar (not by the
+    path links or the eye), like the DATA and MAP windows. The rainbow moves with the window's top
+    left corner. The setup window stays centred.
+  - Opening DATA or MAP (from the dock): the window grows in from its
+    centre like the app window (0.28s, from 30%), always wholly in frame
+    (held inside the margin by its full size, not the size it is drawn at
+    while growing). What it showed last time
+    stays hidden until it is drawn again. MAP: its contents then fade in
+    all together (0.45s). DATA: its text types in, as the status terminal's
+    does (block cursor following), slow at first and speeding up (eased
+    in, 0.5-1.6s depending on how much), each box and line appearing as the
+    typing reaches it; once it has typed to the bottom of the window,
+    everything below is simply there. Refreshing an open window (a new
+    selection) doesn't replay this. With reduced motion they just appear.
+  - Picking a bot line in DATA selects that message in the chat. If there
+    are enough messages above it to fill the message window, it is placed
+    as the bottom visible message (eased into place); otherwise it comes
+    into view as usual. It stays the bottom one until you scroll or pick
+    something else.
+  - Only the front window can be used: while a window (app, DATA or MAP)
+    overlaps one in front of it, pressing on it only brings it to the front;
+    that press does nothing else (no button, link, card, drag or typing
+    focus). Once it is in front it works as normal.
+
+Chat window (the window inside the FriendBot app window that holds the chat;
+the setup steps sit in the same window)
+  - Fill: white.
+  - Outline: thin all round, grey 3.
+  - Sits in the app window's 0.5rem padding.
+
+Cursor
+  - An isosceles triangle, 2rem tall with a 1.5rem base, with a shallow
+    triangle cut out of its bottom edge, rotated so its left side is
+    vertical (like a classic arrow cursor).
+  - White fill, thin black outline.
+  - It is drawn in the page (not the system cursor), above the app but under
+    the screen blur and smudge, so it blurs near the screen edges too.
+  - Over text you can type in it becomes an I-beam: 80% as tall as the arrow,
+    its line as thick as the arrow's outline, with a small curl at each end
+    (a line, with the ends turning slightly outwards). Black with a thin
+    white halo, so it shows on the black name bar too. Drawn on the pixel
+    grid like the arrow, centred on the mouse. Symmetrical: both ends
+    and both sides match pixel for pixel.
+  - The text cursor inside the inputs (name, start the conversation,
+    message) is a blinking block like a code editor's: one letter wide,
+    about a line tall, over the letter after the insertion point (one
+    letter's width past the end of the text). It inverts what is under it:
+    a black block with a white letter on white, a white block with a black
+    letter on the black name bar or the archive's black input. It blinks
+    about once a second and shows again whenever it moves. Hidden while text
+    is selected and over ENTER TEXT; in an empty input it sits on the first
+    letter of the placeholder.
+  - Over anything you can click (buttons, the kaomoji, the shutter, cards,
+    links, pickable rows) it becomes a pointing hand: as tall as the arrow,
+    its line as thick as the arrow's outline, white inside, black line,
+    drawn on the pixel grid. The fingertip is the point that clicks.
+    Disabled buttons keep the arrow. Over the corner controls it is drawn
+    above them, like the arrow.
+
+Other outlines
+  Everything not listed above uses a thin stroke:
+  - Message rows: thin. User rows grey 4; bot rows ink (archive: bot rows
+    #5A5A5A, user rows none).
+  - Message list frame and the message input under it: thin, grey 4.
+  - Source block (visible mode): no outline (see Visible: Source block).
+  - Inputs: YOUR NAME thin, grey 3 (ink while typing). START THE
+    CONVERSATION: a thin ink underline.
+  - Kaomoji grid: thin dividers between cells.
+  - Step rail, camera drawing: thin, grey 3. Voice graph: fine.
+  - User card: fine outline and dividers in the text colour, corners very
+    slightly rounded (0.15rem). No pixel look on the card.
+  - Portraits: thin, grey 4.
+  - Dock icons: 1px lines, as drawn (the fine stroke snapped unevenly to the pixel grid on them).
+
+The user card
+  Every time a person's info appears, it is this same two-row card: same
+  fields, same order, same size.
+
+    Top row:     #1235 · REBECCA · (˘ᴗ˘) ...... 15 MIN · [speech bubble] 20
+    Bottom row:  9/12/23 · [clock] 5:32 AM 2027 (right-aligned)
+
+  - Number: a short public number for the conversation. Left out on the
+    obscured side.
+  - Name: as entered in setup, uppercase.
+  - Mood: the kaomoji picked in setup (stored as conversations.mood).
+  - Duration: first to last message. 15 MIN; under a minute "<1 MIN"; an
+    hour or more "1 HR 5 MIN".
+  - Message count: both sides.
+  - Started: when the conversation began: the date (9/12/23), then the
+    clock icon and the time and year (5:32 AM 2027).
+  - Style: GT Pressura Mono at SM, a fine outline in the text colour, a fine
+    line between the rows, slightly rounded corners, 0.2rem 0.4rem padding, as wide as its content.
+    Icons are 1em tall line icons, never pixelated, their lines exactly as
+    heavy as the box's (the fine stroke as the screen draws it): the
+    speech bubble is a rounded box with a small rounded tail at its bottom
+    left (20 x 14), the clock a circle with two hands. In the archive it flips to white on black.
+  - Appears in: the chat header (centre), the top of the visible sidebar
+    (the selected contributor), source-block labels, the archive header.
+
 Photos
-Greyscale, dithered
-Greyscale, dithered
-Greyscale, dithered
+  Every portrait is greyscale and dithered with 4 grey levels (the stipple
+  look of the mockups), with 0.5rem corners and a thin outline.
+
 Dock
-Monitor
-Folder, monitor, floppy disk
-Folder, monitor, floppy disk
-The archive flip rule: every surface that is white in the visible view turns black. Message rows keep their own fill so the perception rule still reads (user rows white, bot rows black), and bot rows gain a white border so they stay visible on black. Borders and the user card turn white. The desktop and wallpaper outside the window do not change.
-Colour tokens (sampled from the mockups):
-Token
-Value
-Used for
---ink
-#050708
-Title bar, bot rows, text
---paper
-#ffffff
-Panels, user rows
---chrome
-#f2f2f2
-Window frame
---line
-#a8a8a8
-2px panel and row borders
---muted
-#9a9a9a
-Context lines, inactive step-rail icons
---tint
-#dfe6e4
-Voice graph, empty portrait slot
---sidebar
-#0b0b0b
-Visible sidebar background
-Glow
-#fff4dc, #eef2ff, #ffecef at about 60% opacity, heavily blurred
-Soft light behind the content
-Screens and components
-One desktop, one window at a time. The window's title tells you where you are; its contents change by step and mode.
-Desktop and window
-• Wallpaper: full-screen sky photo with fine horizontal scanlines (1px dark lines every 3px, about 15% opacity), on every screen. Pixel-filtered as an image.
-• Window: --chrome frame, 2px black outline, 0.75rem corner radius. Black title bar 2.25rem tall: path on the left, eye toggle on the right (chat windows only).
-• Inner panel: white, 2px --line border, 0.5rem radius, 1rem inset from the frame.
-• Window size: setup 57 × 38rem, centred. Chat 74 × 47rem, centred.
-• Dock: centred under the window, 3rem light-grey icons with a 1px outline. Obscured: monitor (the bot's face). Visible and archive: folder, monitor, floppy disk.
-• Photos: every portrait is greyscale and dithered with 4 grey levels (the stipple look of the mockups), rounded 0.5rem with a 2px border.
+  Centred under the window: line icons (black 1px outline, kept a whole
+  pixel so every edge is even; white or light-grey fill), from the
+  designer's SVGs, sitting on one baseline.
+  Obscured: monitor (the bot's face). Visible and archive: folder (DATA),
+  monitor, node map (MAP: three squares joined by lines).
+
+
+======================================================================
+6. SCREENS
+======================================================================
+
+One desktop, one window at a time. The window's title says where you are; its
+contents change by step and mode.
+
+Desktop
+  Full-screen sky wallpaper (assets/photos/wallpaper.png, cropped to fill the
+  screen) on every screen. It is just the photo: the pixel look does not apply
+  to it.
+
+Intro (before the app opens)
+  On the wallpaper, white, Balsamiq Sans bold. The word FriendBot (its
+  letters themselves) is centred on the screen, both ways; "Say hi to"
+  sits above it and START below it. "Say
+  hi to" (3.2rem) over "FriendBot" (8.5rem, white with a grey 6 outline,
+  0.25rem, round the outside of the letters), and a START button 6rem below (its
+  outline, and the ledge under it, grey 6).
+  FriendBot gets the pixel look like other text ("Say hi to" stays smooth).
+  FriendBot is tightly kerned, as in the Figma: -10% after F r i e n, -6%
+  after d, -9% after B and o. Where letters overlap, their outlines join
+  into one shape (all the outlines are drawn under all the white letters). No window and no dock icon
+  yet.
+  - START is hidden at first; once the words have finished arriving (after
+    the big wave) it fades in (0.5s), together with the date and time.
+  - "Say hi to" comes in letter by letter; each letter bounces as it lands.
+  - Then FriendBot is revealed as a whole: a soft-edged gradient mask sweeps
+    across it left to right (0.9s, eased), so it goes gradually from 0% to
+    100% opacity. The fade shows through the pixel look (it is applied after
+    the pixels), so its value visibly changes.
+  - Once they are all in, a quick smooth wave runs through the word (each
+    letter rises and settles, chained, eased). Then it
+    then keeps rippling like a worm: much slower and much smaller, a long smooth wave (about a word and a
+    half long, 4.6s a cycle). The motion is worked out every frame, so it
+    never stops or jerks; the ripple fades in under the big wave.
+  - Then every 10 seconds (start to start), until START is pressed, it plays
+    again: "Say hi to" hops letter by letter as it came in (no fade: each
+    letter dips, springs up and settles, half as high as the first time), then the big wave runs through
+    FriendBot, on top of the ripple.
+  - The date and time, at the top of the screen (1.2rem down), centred,
+    white Balsamiq Sans bold, 1.375rem (the size of Welcome's text), fully
+    white (e.g. 10/2/2026
+    9:29 AM), kept current. It fades in with START, then stays pinned to
+    the screen for good, through setup and the chat. It is on the
+    wallpaper: always behind every window (clicks pass through it).
+  - Loading the page shows only the sky from the very first frame: the
+    window, the dock icon and the rainbow never flash up before the intro
+    starts (they are hidden before anything is drawn, and the sky photo is
+    the page background until the sky is drawn over it).
+  - The rainbow smudge on the screen is hidden during the intro and fades
+    in (1.2s) once the app window has opened.
+  - START: the button disappears, the app's icon arrives in the dock (it
+    pops up and bounces, like an app opening in a modern dock; its lines
+    stay crisp and one pixel the whole way, never drawn small and
+    stretched), then the
+    window grows quickly (0.28s, eased, from 30%) to its full size, in
+    place from its own centre: only its size changes, not its position on the Welcome
+    step, while the intro text fades away.
+  - With reduced motion everything simply appears. ?nointro skips the intro.
+
 Setup (FRIEND.BEGIN)
-A step rail on the right shows the four steps as icons: microphone, camera, person, ABC. The current step is black, the others --muted. Primary buttons sit bottom centre.
-1.  Welcome. Headline “Welcome”, centred body text, INITIATE.
-2.  Voice: SAY “HELLO”. A --tint graph panel: the live waveform as a thin line, the detected pitch as thick black segments, a playhead with a triangle marker, time ticks below. A square record/stop button; a small level meter bottom left.
-3.  Selfie: SNAP A SELFIE. A line drawing of a camera. The live camera feed shows inside the big lens circle; the black bar with a triangle on top is the shutter. The small rectangle top left is the viewfinder.
-4.  Mood: HOW DO YOU FEEL? A scrolling grid of kaomoji in cells divided by 1px lines; the selected cell fills grey. CONTINUE.
-5.  Name. A centred YOUR NAME input with a 2px border. CONTINUE.
-6.  Status. A black terminal box over the window: the face icon, then lines typed out in OT Bulb Monoline (Voice, Photo, Mood, Name: Success; PROFILE CREATED; Uploading to cloud… Do not close window) and a progress bar. It runs while the photo uploads and the conversation is saved.
+  Layout for the four steps (voice, selfie, mood, name): the 12-column grid
+  plus 18 equal rows, which group into six groups of three.
+  - Rows 1-2: the prompt, its baseline on the bottom of row 2.
+  - Row 3: error details.
+  - Rows 4-15 (the middle four groups): the main object, columns 2-11.
+  - Rows 16-18: the foot.
+  - Prompt: Balsamiq Sans Regular, 2rem, letter spacing -2%,
+    uppercase, grey 4, centred.
+  - Main object: the graph, camera, kaomoji grid or name input, spanning
+    columns 2-11.
+  - Foot: the main button, centred.
+  - Step numbers: bottom right, columns 10-12: 1 2 3 4 spread along a thin
+    grey 4 line, the current number black, the rest grey 4, with a small
+    grey dot on the line under the current one. Each number is centred over
+    its dot's place. The current number rises and falls a little (0.25rem,
+    1.1s each way), like the camera's shutter arrow.
+  - The voice display and the camera are set to multiply, so the ring shows
+    through their white.
+  - Progress ring: a grey circle with a thin stroke, as tall as the window
+    below its title bar (the panel plus the padding above and below it),
+    centred, cropped to the white panel, behind the four steps. Each finished step turns one
+    quarter black (clockwise from the top), growing in over 1.2s with a
+    smooth ease in and out. It starts growing the moment the step is
+    finished (Continue / Confirm), while the step is still going out. It is
+    drawn smooth (never pixelated), then blurred: most
+    in the vertical middle, none at the very top and bottom. Its opacity is
+    15% in the middle and 100% at the top and bottom, and the whole ring is
+    at 40%. The blur breathes slowly: all of it grows and shrinks together,
+    between about half and one and a half times its amount (two slow waves,
+    9s and 3.7s, so it never quite repeats). Hidden on the welcome screen
+    and in the chat.
+
+  1. Welcome     Headline "Welcome", centred body text, INITIATE.
+                 - When the window first opens (after START), they come in
+                   staggered: "Welcome" pops in letter by letter like "Say
+                   hi to", with half its bounce height, then the body text fades in,
+                   then INITIATE (not clickable until it shows).
+  Between steps (every Continue / Confirm / Initiate):
+                 - The step's words (title, buttons) fade out, and its main
+                   object (recorder, camera, faces) carries on up
+                   4rem and fades out: the camera's rise, continued.
+                 - Then the next step's object rises in exactly like the
+                   camera (from 4rem below, fading in, 0.8s), and once it is
+                   nearly up its words fade in.
+                 - The first time (Welcome to the recorder), the step rail at
+                   the bottom right fades in with the words, and the progress
+                   ring fades in slowly (1.6s) after them.
+  2. Voice       SAY "HELLO". The recording device: a grey-outlined white
+                 box with 0.75rem padding, holding a tint-coloured screen (grey
+                 4.5 outline, then a white line inside it) and, bottom right, a
+                 play button (a stop square while recording).
+                 Inside the screen, 0.75rem in: a plot split into 7 columns, with
+                 side lines, a base line, and a dash under every half column
+                 (the columns themselves are not drawn).
+                 - It listens by itself: 2 seconds after the step is in it
+                   starts (asking for the microphone then). There is no
+                   Continue button. The playhead runs across the graph's 3
+                   seconds and starts again from the left until a voice is
+                   heard. Nothing is recorded or kept: the sound is only
+                   read as it comes in.
+                 - A voice counts as soon as it is loud enough and clear
+                   enough to take its pitch, held steady (within 30%) for
+                   0.2s. It is lenient on purpose (quiet input and a loosely
+                   pitched voice still count), so nobody is stuck. Then the playhead carries on to the next half
+                   column (a dash) and stops there, the pitch is marked, it says
+                   "hello!" in that pitch, and after about 2 seconds it moves
+                   on to the selfie by itself.
+                 - Fallback: after 2 seconds of sound in all (across rounds)
+                   with no voice found, the louder part of what was heard
+                   counts (readings at least half as loud as the loudest;
+                   their median pitch), and it carries on the same way.
+                 - Last resort: after 6 seconds of listening without either,
+                   the default voice (200 Hz) counts and it carries on.
+                 - Every sound shows: as long as there is any input the line
+                   and the bars never break. Without a clear pitch the line
+                   drifts round the middle, moved a little by the sound
+                   (hiss lifts it, rumble lowers it).
+                 - The pitch line: a smooth curve through a reading every
+                   40ms, drawn as short straight pieces (three between each
+                   pair of readings), so it is still low-poly. Drawn
+                   directly on the pixel grid. Exaggerated: its swings away
+                   from the middle pitch of what it has heard are 3.5 times
+                   bigger, so it moves far more than the bars (it is not on
+                   their scale).
+                 - Black bars: each column's average pitch. While the
+                   playhead is in a column its bar runs from the column's
+                   start to the playhead, at the average so far, growing to
+                   full width as the playhead crosses. Once the playhead has
+                   passed, the bar settles (0.3s) onto the nearest row, the
+                   rows being as tall as a bar: finished bars are on the
+                   same row as each other or on different rows, never in
+                   between.
+                 - Playhead: a thin line with a triangle on top.
+                 - The identified pitch: once a voice is heard, a bracket
+                   along the top over where that pitch was held, its width
+                   in half columns, labelled e.g. 212 HZ.
+                 - The play button stops listening (and starts it again).
+                   If the microphone can't be used, or it is stopped before
+                   a voice was heard, the prompt becomes TRY AGAIN and the
+                   reason shows under it.
+  3. Selfie      SNAP A SELFIE. A line drawing of a camera on grid columns
+                 3-10, which rises into place: a small viewfinder top left,
+                 and on the right a big lens of three circles. In its middle
+                 a rounded rectangle, dark grey inside, shut by two covers
+                 split along the diagonal. Shut, the covers touch, so the
+                 split reads as one thin grey diagonal line.
+                 - The shutter: the black bar with a bobbing triangle on top.
+                   Its clickable area is much bigger than the bar, and the
+                   bar dips into the body when clicked.
+                 - Taking the photo: the covers snap apart (up right and
+                   down left) in 0.07s to show the dark lens, and shut again
+                   straight away, taking another 0.07s, back to the single
+                   line. The whole app window flashes white (in 0.06s) and
+                   fades back to normal a little more slowly (about 0.75s).
+                   Nothing in the camera itself lights up. The camera feed
+                   itself is never shown.
+                 - Retake starts the camera again. Only one camera start runs
+                   at a time (extra clicks while it starts just wait), the
+                   camera is fully released after each photo, and a click
+                   before the picture is ready doesn't take a photo.
+  4. Mood        HOW DO YOU FEEL? Quirky kaomoji aligned in a grid of six
+                 columns (long ones take two), as wide as the camera, nine
+                 rows in view, with no lines or box. A smooth vertical white
+                 gradient fades them above and below the mouse (or, without
+                 it, the chosen one, or the third row). The chosen face and
+                 its bar never fade. No face ever splits over two lines.
+                 CONFIRM.
+                 - Choosing one: a black bar with 0.12rem corners spawns at
+                   its middle with no width and eases open to fit it,
+                   inverting what is behind it.
+  5. Name        YOUR NAME? No box: ENTER TEXT on a black bar, which opens
+                 from the middle the same way as the step appears (it does
+                 not rise in like the other steps' objects). The bar hugs
+                 the text: as wide as ENTER TEXT, then as wide as the name
+                 (narrower for a short one), growing and shrinking with it.
+                 CONFIRM.
+  6. Status      The writer: a black screen in a light grey bezel (with a
+                 small tab on its left side, with the same 0.15rem outline), 32rem wide, built as boxes
+                 after the Figma's shape so it gets the pixel look like the
+                 other pop-ups (a thin black outline all round, 0.15rem like the window's, and
+                 like the buttons a ledge in the same black below it for a
+                 thicker bottom edge; the screen set in with rounded
+                 corners). It rises in from
+                 below like the camera, over the name step, which stays
+                 faintly in view behind it. The new disk is docked in a slot
+                 at the top right (line art on the writer's top edge: a
+                 shallow tray open at the top, slightly wider than the disk,
+                 its sides and bottom a grey #847F7F line in the thin
+                 stroke with rounded bottom corners, filled with the
+                 bezel's grey so the black outline breaks for it), like a
+                 card in a device: upside down, its back to
+                 us, only its end showing above the slot. As the writer
+                 rises in, the disk drops into the slot from 1.4rem above
+                 and bounces there (twice, smaller each time) before
+                 settling (1s). The text is OT Bulb Monoline,
+                 white with a soft glow like an old screen, typed out; each
+                 line is a real step, its result appearing when the step has
+                 really finished:
+                   FRIEND.BEGIN > WRITE
+                   ┌─────────────────────────────────────────┐
+                    CARD #----                        [BLANK]
+
+                    WRITE   name ......... "lemon"       OK
+                    WRITE   mood ......... (˘ω˘)         OK
+                    WRITE   voice ........ 212.4 Hz      OK
+                              recording ........... DESTROYED
+                    WRITE   face   [dithered bar]   38.2 KB
+
+                    INDEX   2,481 fragments / 96 cards
+                    ISSUE   ............................
+
+                    CARD #1097                         [LIVE]
+                    █
+
+                    UPLOADING                             30%
+                    [24 grey blocks in a white outline]
+                   └─────────────────────────────────────────┘
+                 (the frame is a grey line above and below, with short
+                 ticks at its ends)
+                 - The name is shown as typed.
+                 - The card has no number until the conversation is saved;
+                   the number is stamped on last. The user only ever sees
+                   the number (the long id stays in the backend).
+                 - "recording DESTROYED" shows only if a voice was recorded
+                   (it is true: only the pitch is kept). A default voice
+                   reads DEFAULT instead of OK.
+                 - The face's bar is dithered: light where written, a bright
+                   edge, dark still to come. It fills while the photo
+                   uploads.
+                 - UPLOADING counts up as the steps finish; the blocks fill
+                   with it.
+                 - A white block cursor (like the inputs') leads the typing:
+                   it sits right after the last character typed, solid
+                   while typing, and blinks while a step is still running.
+                   At the end it waits on the line under [LIVE].
+                 - The INDEX line needs supabase/disk.sql; without it the
+                   line is left out.
+                 - If a step fails, its result reads FAULT and a Try again
+                   button appears.
+  7. Into chat   - One smooth movement, no stops: the disk dips down into
+                   the slot (0.7rem) and springs up out of it (1.8rem above
+                   where it sat; 0.72s). On the way up the writer starts
+                   to leave the way the camera arrives, backwards (down
+                   4rem, fading out), and the part of the disk that was
+                   inside it is uncovered from the lip down (a straight
+                   line sweeping down through it in 0.3s), as if it were
+                   coming up out of the slot. Nothing above the lip is
+                   ever cut off. As the spring slows near
+                   its top the disk carries straight on to the middle of
+                   the screen (0.95s), turning upright. Meanwhile the
+                   window closes (the opposite of how it opened) and the
+                   app's icon leaves the dock: only the sky is left.
+                 - In the middle it floats: slowly rising 0.45rem and
+                   sinking back (1.7s each way, eased), on and on, through
+                   the flip and the words, until the chat opens over it.
+                 - The disk is the same size as a card in the sidebar's
+                   stack (worked out from the chat window's size even
+                   before the chat has been seen); the writer's slot is
+                   sized to it. It comes out showing its back.
+                 - In the middle the disk flips over to its face (0.9s), with
+                   the user's photo in dots filling its green screen. The
+                   flip looks 3D: the card has a little thickness
+                   (0.22rem, its edge in the outline's grey, seen going by
+                   as it turns), it is seen from close up (strong
+                   perspective), it lifts towards you a little (to 110%)
+                   halfway through, and each face darkens as it turns away
+                   from the light in front.
+                 - "Nice to / meet you," pops in above it letter by letter
+                   (like "Say hi to", the same 3.2rem), then the user's name
+                   comes in under it exactly like FriendBot: white, dark
+                   grey outline, 8.5rem (smaller if a long name would not
+                   fit), letters kerned -11%; revealed by the soft mask
+                   sweep, then the big wave runs through it, then the slow
+                   ripple carries on.
+                 - Then the chat opens the way setup did: the icon arrives
+                   in the dock and bounces, and the window grows out from
+                   its centre on top of the words, covering them; they fade
+                   away behind it. The window is empty: nothing on it shows
+                   until the card is plugged in.
+                 - The card is plugged into the chat window's port: it
+                   flies from the middle to just outside the port (0.75s),
+                   turning a quarter and over to its back, then is pushed
+                   in like an SD card into a reader: in past where it stays
+                   (0.45rem further, 0.3s), and back out as it clicks into
+                   place (0.16s, with a little spring). Inside the window's
+                   edge it is cut off.
+                 - The window comes in with its content panel's outline and
+                   the empty slot already showing; only the card and what's
+                   on the panel wait. Once the card is in, "What's on your
+                   mind?" pops in letter by letter, exactly like Welcome
+                   (0.07s apart), then START THE CONVERSATION (and its
+                   cursor) fades in.
+                 - The rainbow smudge fades out as the window closes and
+                   fades back in once the chat window is open, already on
+                   its corner (it never jumps).
+                 - With reduced motion, it goes straight to the chat.
+
 Chat (FRIEND.START, obscured)
-• Empty: headline “What's on your mind?” centred; at the bottom, a START THE CONVERSATION input on a 1px underline.
-• Header: two square portrait slots with the user card centred between them, over the glow.
-• Messages: a framed list of full-width rows, 2.5rem tall, 0.25rem radius, 0.5rem apart. Label left, message right. A thin custom scrollbar with a ridged grip on the right.
-• Input: under the list, borderless, with a blinking caret. Messages type out with the voice sounds, as they do now.
+  - The port: like the writer's slot, but on the chat window's right
+    edge, 2rem below the title bar: your card plugged in sideways (turned
+    a quarter anticlockwise, its back to us, its grooved end outwards),
+    only its end (1rem) sticking out past the edge, in a slot (line art,
+    the grey #847F7F line, open to the outside, rounded on its inner
+    side, filled with the window's light grey). The card is a stack card's
+    size. To see a conversation (names, receipts, voices), the card must
+    be in: it is there whenever the chat is. The chat window keeps 1.2rem
+    of room beside it on each side for the card's end.
+  - Empty: "What's on your mind?" centred; at the bottom, a START THE
+    CONVERSATION input (just the text, no line).
+  - The chat's content sits inside the same padding as setup's (0.75rem
+    inside the white panel).
+  - Header: on a grid of four equal columns across the window. In start
+    mode the white panel spans all four: the two portraits (11.5rem) and
+    the user card are centred on the three inner column lines. In visible
+    mode the sidebar takes the left side and the panel the rest, split in
+    three equal columns: the portraits and the card are centred in those.
+    The header's height comes from the window's quarter columns, so the
+    portraits stay at the same height in both modes. The card's top is
+    level with the portraits'.
+  - Messages: a list of full-width rows, at least 2.1875rem tall, 0.25rem
+    corners, 0.25rem apart, straight on the white panel (no frame round
+    them, nor round a selected message). Label
+    left, message right. The list hugs the messages and grows upwards at
+    most to the same gap below the portraits as above them.
+  - The list is never cut through a message (as in the earlier FriendBot's
+    fitMessageFeed). Its window is exactly as tall as the whole messages it
+    shows, the bottom one resting on its bottom edge:
+    - at the bottom, and as new messages arrive: the newest and as many
+      whole messages above it as fit;
+    - 0.25s after you stop scrolling (not while holding the scrollbar):
+      the message nearest the bottom edge becomes the bottom one, and the
+      window eases (0.6s, ease in-out) to its new height and position;
+    - a message you have just selected is brought into view (until you
+      scroll yourself), and an open source block that is mostly showing
+      stays in;
+    - after the window or the messages change size (resizing, the sidebar
+      opening, a source block opening) it fits again once they settle.
+    A message taller than the space can still be scrolled through.
+    Closing the newest message's source block only keeps the list at the
+    bottom if it was already there.
+  - Scrollbar, beside the rows: a square-cornered track with a thin grey 4 outline,
+    with a grip filling it in the same grey 4 (in the archive: track outline
+    and grip both #5A5A5A). With only a
+    few messages the track is only as tall as they are (no empty room above them).
+  - Input: just the text, under the list on the white panel (no box), as
+    tall as its line, so it sits on the padding edge like the rows do on
+    the sides; 1.5rem above it to the last message. With
+    the block text cursor (see Cursor). Messages type out with the voice
+    sounds.
+
 Visible (FRIEND.VISIBLE)
-• Sidebar (--sidebar, about 16rem wide): a row of person icons for this chat's contributors (the selected one white) with their count on the right; the selected contributor's user card; a two-column stack of card-shaped slots holding contributor photos, the selected one raised.
-• Rows show names instead of YOU and BOT.
-• Source block: a reused bot row opens into an indented, 1px-bordered block: the source person's user card on the left, ENTER ARCHIVE ↗ on the right, the context line (muted), then the reused row.
+  - Sidebar: only as wide as its cards need: two cards and the gap
+    between them, with the same margin each side as below the stack
+    (0.8rem); never wider than a quarter of the window. A black screen with a thin
+    black outline (no grey bezel), which holds
+    a row of person icons for this chat's
+    contributors (a solid figure: round head flowing into a wide, flat-
+    bottomed body with rounded corners; the selected one white; never
+    pixelated) with their count on the right; the
+    selected contributor's user card (level with the user card in the
+    chat: their tops line up); a two-column stack of card
+    slots, the selected one raised. Each row up sits further back and
+    overlaps the one in front (each row shows the top 82% of its card), so
+    each card's name strip shows: the person's name is printed large on
+    the card under its screen, left-aligned with the screen and centred
+    in the space between the screen's bottom and the pill groove (OT Bulb
+    Monoline, uppercase, dark).
+    Newest first, from the front (bottom) row up.
+  - Stack size: four rows fit, with room above the top one for a selected
+    card to pop up. Empty slots (at least four rows' worth) are the card's
+    outline at the same size and in the same places as cards, filled with
+    the screen's black so the rows behind don't show through.
+  - Row colours, front to back (outline and edge / body / pill groove and
+    screen outline / screen); rows past the fourth use the fourth's:
+      Row 1   #505050  #A9A9A9  #898989  #BFCECC
+      Row 2   #505050  #999999  #787878  #A3B2B0
+      Row 3   #505050  #818181  #5B5B5B  #839492
+      Row 4   #313131  #696969  #555555  #6A7372
+    The screen's lighter rim is the screen colour lifted as in the artwork.
+    The photo and name fade a little into darker cards (1, 0.8, 0.65, 0.5).
+  - Each card casts a shadow upwards onto the bottom of the card behind
+    it: its silhouette 0.45rem up, #1E2834 at 15%, multiply, nearly sharp
+    edges (0.05rem blur).
+  - The selected card comes to the front and rises until the gap between
+    its bottom and the top of the card in front of it is the same as the
+    gap between the two columns.
+  - The selected card has a glint, like an enchanted item: two soft grey
+    bands of light sweep slowly across it on a slant (different angles, 6s
+    and 9s, looping), gently brightening what's under them, kept to the card's
+    shape. Not pixelated. With reduced motion they hold still.
+  - Your card on the "Nice to meet you" screen has the same glint, stronger:
+    brighter, wider bands (peaks about 0.7 and 0.5 white instead of 0.3
+    and 0.25), a little faster (4s and 6s). It fades in once the card has
+    flipped to its face and fades out as the card goes into the port.
+  - Clicking a card slides it up into that place (0.42s, easing out, from
+    its hover lift), and the card selected before slides back down into
+    the stack (0.36s).
+  - Clicking a card (or a person icon) also selects that person's newest
+    message the bot used (its source block opens, the one open before
+    closes) and the message list scrolls to bring it fully into view.
+  - Hovering a card previews that person's user card in the card above the
+    stack, and lights up their icon (white) in the row of person icons;
+    moving off shows the selected person's again.
+  - Past four rows the stack scrolls (no scrollbar) and always comes to
+    rest with a row of cards at the bottom; rows scrolled down past the
+    bottom fade away. The stack starts a column gap below the selected
+    user card, and the row behind the four that fit (the 5th) doesn't wait
+    off the top: it sits with its top edge at that line, closer to the row
+    in front than the other rows. Scrolling back, it moves up away from
+    the row in front until it has the usual spacing, never going above
+    the line; the next row back (the 6th) then takes the place it had,
+    and so on. A selected card there is held low enough that, raised, it
+    still clears the line. Picking a card keeps the scroll; when someone new is
+    added (and when the sidebar opens) it goes back to the front, where
+    the newest card is.
+  - Switching to visible mode is not instant: over 0.75s (ease in-out)
+    the white panel squeezes and the sidebar grows into the space, while the portraits and card glide to their new
+    places (same height throughout). Then the sidebar's contents fade in
+    and the cards are dealt into the stack one at a time (0.16s apart,
+    from the bottom row up, each rising 1.5rem as it fades in). Switching
+    back reverses the squeeze (the contents fade out first). With reduced
+    motion it all happens at once.
+  - Photos shown as dots (the chat header portraits, the cards' labels, the
+    map's squares) are already their own dithered pattern: the pixel look
+    leaves them as they are.
+  - The bot's portrait (the left one in the chat header, showing whose
+    words it used) is the other way round: a black box with dots in the
+    tint (#DFE9E8, the green of your portrait's screen) for the light
+    areas of the photo, and nothing (black) for the dark.
+    Its outline stays the thin grey one. Your portrait (right) keeps dark
+    dots on the tint.
+  - Each time a portrait above the chat gets a new photo (yours arriving,
+    a different person selected, a conversation swapped in), it loads in
+    row by row of dots, top to bottom, like an old download: its 76 rows,
+    one at a time, over 1.1s. With reduced motion it just appears.
+    Swapping conversations (into the archive, deeper, or back), both
+    portraits load in again this way as the header comes in, even if the
+    photo is the same.
+  - On the map, a conversation not yet opened shows one small square under
+    its name for each conversation it used. They run in rows of up to 8
+    (fewer if the window's edge comes first) and wrap onto as many rows as
+    needed; all are shown.
+  - Cards are flat: the front (assets/photos/id card front.svg, recoloured
+    for its row) with the person's photo in dots on its screen: the photo
+    fills the green screen exactly and is cut to its shape (rounded
+    corners and the cut corner), stopping just inside its outline. Their
+    thickness is faked like a button's ledge: behind the card, a copy of
+    its silhouette in its row's outline colour, shifted up 0.07rem, so a
+    thin sliver of edge shows along the card's top; it moves with the
+    card. The back (id card
+    back.svg) shows on the new disk between setup and chat.
+  - The card art's lines (the outline, the screen's two outlines, the
+    back's outline) are the thin stroke (--s-thin, 0.15rem) at the size
+    the card is shown; the outer outline thickens inwards only, so the
+    card's edge stays put. The art is drawn by the script from the two
+    SVGs for this.
+  - Every SD card has the pixel look: in the stack, and also the disk,
+    the card in the port and the cards flying in the archive swap. The
+    3D ones carry their pixel picture as they turn (it is drawn on the
+    pixel grid once, then turns with the card, kept hard-edged). The
+    photo on a card keeps its own dots.
+  - Rows show names instead of YOU and BOT.
+  - Source block: selecting a reused bot row opens it, with no box round
+    it. The pair (your line above and the reply) is set apart: twice the
+    usual gap above and below it (0.5rem); inside it everything is the
+    usual gap apart. Under your line: the source person's user
+    card on the left (not indented) and ENTER ARCHIVE ↗ on the right. Then,
+    stepped in 1.7rem: the context line (light grey, dashed) and the reply.
+  - ENTER ARCHIVE ↗ is the user card's rectangle (same font, size, fine
+    line and slightly rounded corners, same height), solid black with white
+    text, not pixelated. Hovering anywhere on the selected message, it grows
+    across (0.35s) until it meets the card, and the card inverts (white on
+    black, its outline black), so the black runs all the way across. Clicking anywhere on the
+    selected message enters the archive (clicking another message selects
+    that one).
+  - Opening: the reply moves down to make room (0.42s, easing in and out),
+    stepping in to its indent as it goes, while the extra room opens above
+    the pair and below it; the card and context line fade in as soon as
+    there is room for them. The message just selected is kept in view
+    throughout. Closing is the same in reverse: the card and context line
+    fade out (0.16s), then the reply moves back up and out to full width
+    and the extra room closes.
+  - Changing the selected message: the open one closes completely first,
+    then the newly selected one opens (its data loads while the other
+    closes). With reduced motion both happen at once.
+
 Archive (FRIEND.VISIBLE_ARCHIVE)
-The same layout as visible, showing the source person's conversation, with the archive flip from “Modes and colour”. The title path grows with each level: REBECCA > LEMON > …
-Corrections to the mockups
-Eight small changes, each to make a rule hold everywhere. Everything else follows the mockups as closely as possible.
-Mockup shows
-This doc says
-Why
-Step titles, buttons and chat text at slightly different sizes from screen to screen
-One six-size scale (see "Type scale and sizing")
-One steady rhythm; sizes mean roles
-The source block labelled only “#1222 LEMON”
-The full user card
-A person's info always looks the same
-CONTINUE bottom right on the name step, bottom centre elsewhere
-Bottom centre on every step
-The next action is always in one place
-The active step-rail icon “ABC” drawn bold
-Active = black, inactive = grey, same weight
-Bold is reserved for headlines
-Scanlines on every screen except Welcome
-Scanlines on every screen
-One consistent desktop
-Timeline ticks 00:00 – 01:30 – 03:00 (reads as minutes)
-0.0S – 1.5S – 3.0S, recording 3 seconds
-The recording is a few seconds long
-A warm tint left in the archive glow
-Grey glow
-The archive is fully greyscale
-ENTER ARCHIVE without its arrow in the archive view
-Always ENTER ARCHIVE ↗
-Same control, same label
-The mockups' sample data (Rebecca and Lemon both #1235, Lemon also #1222) is placeholder only; each conversation has exactly one number.
-Open questions
-The first three block the build; the rest have a stated default that will be used unless you say otherwise.
-[ ] Font files: send the .woff2 (or .otf) files for OT Bulb Monoline, and confirm its web licence covers this use. (Cosette Texte comes from Google Fonts.)
-[ ] Portrait slots: default reading: the right slot is you and the left slot is the bot's  face (black is the bot on the obscured side), and then in visible mode shows the most recent (or selected) user that was recycled for the bot's message. 
-[ ] Step titles: you described Balsamiq Sans as covering “subheaders”. The mockups set step titles (SAY “HELLO”, SNAP A SELFIE) in Cosette Texte. Default: Cosette Texte, with “subheader” meaning the setup body text.
-[ ] Sidebar count: default: the icons are this chat's contributors and the number counts them.
-[ ] Dock icons: default: folder opens the archive list, floppy disk saves a transcript. Or are they decorative?
-[ ] Leaving the archive: default: each name in the title path is clickable and goes back to that level.
-Build notes (no answer needed): the mood is stored in a new conversations.mood column (supabase/mood.sql). The user card still needs one more column, a short conversation number, added during the build. The setup order changes to voice → selfie → mood → name. The pixel filter stays off in Safari.
+  The same layout as visible, showing the source person's conversation, with
+  the archive flip (section 7). The title path grows with each level:
+  REBECCA > LEMON > ...
+  - Swapping cards (going in, and each step further in): the card in the
+    chat window's port is pressed in a little and pops back out, then flies
+    off the screen to the right. The card selected in the stack flies across
+    to the port (turning a quarter and over to its back, as your own card did
+    going into the chat), is pushed in past its place and clicks back. The
+    window then goes blank (sidebar and chat contents fade out) and the
+    archived conversation comes in bit by bit: the row of people and the
+    sidebar's card, the cards dealt into the stack, the header, then the
+    messages from the top down, then the input.
+  - One step back (towards your own chat): the same in reverse. The card
+    pops out of the port as the window goes blank; the stack of the
+    conversation you're going back to shows, and the card flies back into
+    its own place in it (turning back to its face). Then the card for that
+    conversation slides in from off the screen into the port, and the rest
+    comes in bit by bit.
+  - Several steps back at once: the card pops out and flies off the screen,
+    and the new one slides in from off the screen.
+  - Selection across the swap: going in, the archived conversation opens
+    with the message you came in through selected (its line is the top of
+    the selected pair: the bot's reply to it is opened, with its card and
+    prompting line) and in view. Going back (one step or several), the
+    message you last had selected in the conversation you land in is
+    selected again and in view (if it isn't there, the one you went in
+    through).
+  - Nothing else can be entered or left while a swap is playing. With
+    reduced motion the conversation simply changes.
+
+MAP window (a plotting chart, after the draft and the radar / node-diagram
+references)
+  - Background: each day between the dashed day lines is a band of halftone
+    dots, a different dot screen per band (three, cycling), on dark greys;
+    the whole chart fades to black further back in time (under the dates,
+    lines and nodes). A fine light vertical axis on the left with the dates.
+  - Faint + marks on a loose 6rem grid across the chart.
+  - Each conversation sits in a faint range ring (a thin translucent circle,
+    larger for the open one). Where a link line meets a ring there is a small
+    black dot outlined in white. Lines are thin (the chosen one 2px, with its
+    square halfway).
+  - Opened squares have a thin white frame a little way out (no grey block).
+  - Beside each square, a small block of readings in grey, radar style:
+    "T M/D HH:MM", then OPEN (the one you're in), SEEN (opened before) or
+    "L n" (how many conversations it used). Near the right edge it goes on
+    the square's left instead.
+  - Pings (the trail and the selected source, in turn): a square halo
+    pulses out from the square, like a location dot: a thick stroke, crisp
+    white at its outer edge and fading to faint towards the inside, with a
+    soft glow outside. It grows (0.85x to 1.45x) and fades over 1.3s.
+    Smooth, never pixelated.
+
+
+======================================================================
+7. MODES AT A GLANCE
+======================================================================
+
+                 Obscured             Visible            Archive
+  Title bar      FRIEND.BEGIN /       FRIEND.VISIBLE     FRIEND.VISIBLE_ARCHIVE
+                 FRIEND.START                            REBECCA > LEMON
+  Eye icon       Closed               Open               Open
+  Panels         White                White              Black
+  User rows      White, grey outline, Same               White, no outline
+                 black text
+  Bot rows       Black, white text    Same               Black, grey outline
+                                                         (#5A5A5A)
+  Row labels     YOU / BOT            Your name; bot     Their name; bot
+                                      rows say BOT until rows the same
+                                      hovered or selected, as visible
+                                      then the name
+  Text input     Yes                  Yes                None: the messages
+                                                         reach the bottom,
+                                                         and may reach one
+                                                         message (3rem)
+                                                         further up, into
+                                                         the gap under the
+                                                         portraits: one
+                                                         more message
+  Hovering a bot message (visible / archive) bumps its person's card in
+  the stack up, the same lift as hovering the card itself (not the
+  selected card, which is already raised).
+  User card      Black on white,      Black on white     White on black
+                 no number
+  Panel          Plain white          Plain white        Black
+  Photos         Greyscale, dithered  Same               Same
+  Dock           Monitor              Folder, monitor,   Same as visible
+                                      node map
+
+The archive flip: every surface that is white in the visible view turns
+black. Message rows keep their own fill so the perception rule still reads
+(user rows white, bot rows black); bot rows gain a grey outline (#5A5A5A,
+the scrollbar's grey) so they show on black, and user rows lose theirs. Outlines and the user card turn white. The desktop outside the
+window does not change.
+
+
+======================================================================
+8. CORRECTIONS TO THE MOCKUPS
+======================================================================
+
+Small changes, each so that a rule holds everywhere. Everything else follows
+the mockups as closely as possible.
+
+  - Text sizes vary slightly from screen to screen in the mockups.
+    -> One six-size scale. Sizes mean roles.
+  - The source block is labelled only "#1222 LEMON".
+    -> The full user card. A person's info always looks the same.
+  - CONTINUE is bottom right on the name step.
+    -> Bottom centre on every step. The next action is always in one place.
+  - The active step-rail "ABC" is bold.
+    -> Active is black, inactive grey, same weight. Bold is for headlines.
+  - No scanlines on Welcome.
+    -> Scanlines on every screen. One consistent desktop.
+  - Timeline ticks 00:00 – 01:30 – 03:00 (reads as minutes).
+    -> 0.0S – 1.5S – 3.0S. The recording is 3 seconds.
+  - A warm tint left in the archive glow.
+    -> No panel glow at all. The archive is fully greyscale.
+  - ENTER ARCHIVE without its arrow in the archive view.
+    -> Always ENTER ARCHIVE ↗. Same control, same label.
+  - The mockups' sample data (Rebecca and Lemon both #1235, Lemon also
+    #1222) is placeholder only. Each conversation has exactly one number.
+
+
+======================================================================
+9. OPEN QUESTIONS
+======================================================================
+
+Each has a default that will be used unless you say otherwise.
+
+  [ ] The cursor: part of the app (pixelated) or the screen (not)?
+      Default: the app.
+
+  [ ] Font licence: OT Bulb Monoline loads from
+      assets/fonts/OTBulbMonoline-500.otf. Confirm its web licence covers
+      this use.
+  [ ] Portrait slots: default: the right slot is you, the left is the bot's
+      face (black on the obscured side, with a small white "?" in OT Bulb,
+      the chat messages' text size, in its middle); in visible mode the left shows the
+      most recent (or selected) person whose words the bot reused.
+  [ ] Sidebar count: default: the icons are this chat's contributors and the
+      number counts them.
+  [ ] Dock icons: default: folder opens the data window, the node map opens
+      the map. Or are they decorative?
+  [ ] Leaving the archive: default: each name in the title path is clickable
+      and goes back to that level.
+
+
+======================================================================
+10. BUILD NOTES (no answer needed)
+======================================================================
+
+  - The mood is stored in conversations.mood (supabase/mood.sql). The user
+    card's short conversation number is a column added during the build.
+  - Setup order: voice -> selfie -> mood -> name.
+  - The pixel look (pixel-render.js) needs Chrome or Edge. Elsewhere the page
+    shows without it.
+  - The pixel look must keep animations smooth (e.g. the sidebar opening,
+    when boxes, icons and images change size every frame): plain colour
+    runs of a box are drawn as whole rectangles (not pixel by pixel), icon
+    outlines are measured once and kept, and identical icons and images at
+    the same size are drawn once and shared.
+  - With the pixel look, a box's fill runs right up to its outline: no
+    lighter "crease" line just inside the outline (it read as a gap on dark
+    fills like the bot messages). (pixel-render.js: crease 0; images keep
+    their lit edges.)
+  - The screen effects in section 2 must sit outside the pixel layer, so
+    they are drawn on top of it and never pixelated.

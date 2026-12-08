@@ -1,0 +1,40 @@
+Hi, i want to change these requirements: dont change this doc, just translate what i want to the main requirements document.
+some things i want to not be included in the pixelation layer: think in a 4th wall way, 
+the pixelation is the app, and then there are screen level effects like glow that arent part of the interface
+these things that are "on top" are marked *
+
+#APPLIED TO EVERYTHING; 
+*white glow around white elements of the app
+*a rainbow-ish blurred glowy smudge in the center of the screen, leaning top left, super subtly waivers/moves around
+
+#APPEARANCE/VARIABLES:
+grey(1-n):
+EBEBEB, D6D4D4, 878787, AAAAAA, F3F3F3
+stroke(thin, med, thick):
+0.25em, 0.5em, 0.75em
+
+#SPECIFICATIONS:
+buttons: 
+linear gradient fill left to right grey 1 -> grey 2, thin inner white outline
+outer outline of grey 3
+
+buttons & windows:
+outer outline, thin around top & sides, medium at the bottom.
+padding of 0.75 em
+
+main app window:  
+corner radius of 3 em, every window inside should have proportionately shrinking 
+-corner radius with a min corner radius of 0.5em
+under the top bar, have a 10 px drop shadow gradient from grey 4 to grey 5
+fill of grey 5
+inner thin outline gradient black to grey 3 from bottom --> top
+white outer outline around white part of window (not top) gradienting opacity 100% --> 0% 
+
+chat window:
+fill white
+thin outer outline grey 3
+
+cursor: 
+isoceles triangle, 3 em tall, width 1 em, with a shallow triangle cut out from bottom rotated -45 deg 
+black thin outline 
+

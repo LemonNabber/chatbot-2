@@ -63,25 +63,29 @@ You can tune the sound with the constants at the top of the script: `DEFAULT_VOI
 
 ## Pixel look
 
-[pixel-filter.js](pixel-filter.js) gives the whole page a pixel-art look using SVG filters. No assets are redrawn. Each element marked `.px` (interface) or `.px-img` (photos, video) is filtered on its own:
+[pixel-render.js](pixel-render.js) draws the page as pixel art. The pieces are drawn on a pixel grid instead of being filtered afterwards. The look follows [KodyJKing/PixelShader](https://github.com/KodyJKing/PixelShader): a coarse pixel grid, a dark outline where a shape meets what's behind it (depth edge), and a light rim where one surface folds into another, on the side facing the light (crease edge).
 
-- **Pixel grid:** each block takes one colour, with no blur.
-- **Interface pieces:** every colour snaps to colours that element actually uses, so designed colours stay exact, nested boxes never merge, and outlines are pure black. Each run of text is its own layer, so its edges snap to the text colour.
-- **Photos:** solid colour bands, with a dithered strip where one band meets the next.
+- **Boxes:** every element's background and border is painted as pixels by a CSS paint worklet: stepped corners, whole-pixel borders of even width round curves, a dark outline round borderless boxes and a light rim on the top-left inside bordered ones. It reads the page's own colours, so hover, focus and disabled states work unchanged.
+- **Images, gradients, canvases:** redrawn onto the grid by a WebGL shader: colour bands with a dithered strip between them, plus the outline and rim wherever brightness steps sharply. Every `<img>` is handled automatically, as are CSS gradients on `.px-img` elements. Canvases the page draws itself call `PixelRender.shade(canvas)` afterwards.
+- **Text:** the fonts are unchanged. Text inside `.px` elements is snapped to the grid with no soft edges. This is the one part that still uses an SVG filter, because a worklet can't draw text. Inputs snap to their own colours.
+- **Icons:** inline SVGs are drawn straight onto the grid from their shapes: fills pixel by pixel, strokes as clean pixel lines stamped with a pen of the stroke's width. SVGs with text, images or `<use>` fall back to the text filter.
 
-Settings are at the top of `pixel-filter.js`: `block` (1px), `levels` (8 bands), `width` (25% dithered strip) and `ink` (40% text weight). [pixel-test.html](pixel-test.html) has sliders for trying settings out.
+Settings are at the top of `pixel-render.js`: `block` (1px, for everything but text), `textBlock` (1px, for text), `levels` (8 bands), `width` (25% dithered strip), `outline` (35%), `highlight` (30%), `edges` (15%) and `ink` (40% text weight). [pixel-test.html](pixel-test.html) has sliders for trying settings out.
 
-**Not used in Safari or WebKit** (every iPhone browser uses WebKit). Safari draws these filters wrongly: blank or striped boxes, and sometimes a blank page. Safari visitors get the normal page, and the "Pixel" checkbox is hidden for them. Add `?force-pixel` to the URL to try it in Safari anyway.
+**Chrome and Edge only.** It needs CSS paint worklets and WebGL2, which Safari and Firefox don't support. Everyone else gets the normal page, and the "Pixel" button is hidden for them.
 
 Notes for editing the page:
-- A colour shown only on hover goes in `data-px-extra="#ddd"`, or it snaps to the nearest colour the element already uses.
-- The filter clips anything drawn outside an element, so use borders instead of outlines or shadows.
+- Add class `px-none` to leave an element (and everything in it) alone.
+- An input's colour shown only on focus or hover goes in `data-px-extra="#ddd"`, or it snaps to the nearest colour the input already uses.
+- Per-image options: `data-px-levels`, `data-px-width`, `data-px-grey`, `data-px-edges`.
+
+[pixel-filter.js](pixel-filter.js) is the earlier version, kept for reference: it put SVG filters over finished elements and isn't loaded any more.
 
 ---
 
 ## Stack
 
-- **Frontend:** a static HTML page plus `pixel-filter.js` (vanilla JS, no build step), with `supabase-js` loaded from a CDN
+- **Frontend:** a static HTML page plus `pixel-render.js` (vanilla JS, no build step), with `supabase-js` loaded from a CDN
 - **Backend:** Supabase (Postgres, plus Storage for the photos)
 
 ## Setup
